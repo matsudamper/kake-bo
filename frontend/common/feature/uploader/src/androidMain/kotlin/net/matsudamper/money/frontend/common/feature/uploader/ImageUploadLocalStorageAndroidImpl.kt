@@ -54,6 +54,8 @@ internal class ImageUploadLocalStorageAndroidImpl(
                             try {
                                 previewFile.writeBytes(previewBytes)
                             } catch (_: IOException) {
+                                // 書きかけのファイルが残ると次回それを読んでしまうため消す
+                                previewFile.delete()
                             }
                         }
                 } else {
