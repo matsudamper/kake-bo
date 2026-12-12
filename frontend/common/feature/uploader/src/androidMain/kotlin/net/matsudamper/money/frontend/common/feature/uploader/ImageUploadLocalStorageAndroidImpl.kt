@@ -2,6 +2,7 @@ package net.matsudamper.money.frontend.common.feature.uploader
 
 import android.content.Context
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -23,7 +24,14 @@ internal class ImageUploadLocalStorageAndroidImpl(
 
     override suspend fun writePreview(id: String, bytes: ByteArray) {
         withContext(Dispatchers.IO) {
-            previewFile(id).also { it.parentFile?.mkdirs() }.writeBytes(bytes)
+            val previewFile = previewFile(id)
+            // プレビューは表示の補助なので、保存できなくてもキュー登録とアップロードは止めない
+            try {
+                previewFile.also { it.parentFile?.mkdirs() }.writeBytes(bytes)
+            } catch (_: IOException) {
+                // 書きかけのファイルが残ると壊れたプレビューを読んでしまうため消す
+                previewFile.delete()
+            }
         }
     }
 
