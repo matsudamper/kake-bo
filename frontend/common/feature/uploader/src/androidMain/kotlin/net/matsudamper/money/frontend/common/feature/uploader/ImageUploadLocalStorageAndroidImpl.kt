@@ -1,6 +1,9 @@
 package net.matsudamper.money.frontend.common.feature.uploader
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,9 +38,19 @@ internal class ImageUploadLocalStorageAndroidImpl(
 
     override suspend fun readPreview(id: String): ByteArray? {
         return withContext(Dispatchers.IO) {
-            // 新しいレコードはpreviewファイルを作成しないため、rawImageファイルにフォールバックする
-            previewFile(id).takeIf { it.exists() }?.readBytes()
-                ?: rawImageFile(id).takeIf { it.exists() }?.readBytes()
+            val previewFile = previewFile(id)
+            if (previewFile.exists()) {
+                previewFile.readBytes()
+            } else {
+                // 元画像は数MBあり、一覧の更新ごとに全件読むとOOMになるため、縮小版を作って保存する
+                val rawImageFile = rawImageFile(id)
+                if (rawImageFile.exists()) {
+                    createDownscaledPreview(rawImageFile)
+                        ?.also { previewFile.writeBytes(it) }
+                } else {
+                    null
+                }
+            }
         }
     }
 
@@ -46,5 +59,35 @@ internal class ImageUploadLocalStorageAndroidImpl(
             rawImageFile(id).delete()
             previewFile(id).delete()
         }
+    }
+
+    private fun createDownscaledPreview(rawImageFile: File): ByteArray? {
+        val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(rawImageFile.path, boundsOptions)
+        val longerSide = maxOf(boundsOptions.outWidth, boundsOptions.outHeight)
+        if (longerSide <= 0) return null
+
+        val decodeOptions = BitmapFactory.Options().apply {
+            inSampleSize = calculateInSampleSize(longerSide)
+        }
+        val bitmap = BitmapFactory.decodeFile(rawImageFile.path, decodeOptions) ?: return null
+        return try {
+            ByteArrayOutputStream().use { outputStream ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, PREVIEW_JPEG_QUALITY, outputStream)
+                outputStream.toByteArray()
+            }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun calculateInSampleSize(longerSide: Int): Int {
+        return generateSequence(1) { it * 2 }
+            .first { longerSide / (it * 2) < PREVIEW_MAX_SIDE_PX }
+    }
+
+    private companion object {
+        const val PREVIEW_MAX_SIDE_PX = 512
+        const val PREVIEW_JPEG_QUALITY = 80
     }
 }

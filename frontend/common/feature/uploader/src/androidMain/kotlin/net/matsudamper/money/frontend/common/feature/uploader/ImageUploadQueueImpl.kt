@@ -42,7 +42,7 @@ internal class ImageUploadQueueImpl(
         val imageBytes = selectedImage.bytes
         if (imageBytes != null) {
             localStorage.writeRawImage(id, imageBytes)
-            // previewはwritePreviewせず、readPreviewがrawImageへフォールバックする
+            // previewはwritePreviewせず、readPreviewがrawImageから縮小版を作る
         }
         dao.insert(
             ImageUploadRoomEntity(
