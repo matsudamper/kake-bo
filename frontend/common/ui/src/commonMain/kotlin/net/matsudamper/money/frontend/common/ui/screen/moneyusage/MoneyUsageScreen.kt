@@ -62,7 +62,9 @@ import androidx.compose.ui.window.PopupProperties
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
+import coil3.request.ImageRequest
 import net.matsudamper.money.frontend.common.base.ImmutableList
 import net.matsudamper.money.frontend.common.base.ImmutableList.Companion.toImmutableList
 import net.matsudamper.money.frontend.common.base.image.DroppedImages
@@ -877,8 +879,18 @@ private fun UploadQueueItemContent(
         contentAlignment = Alignment.Center,
     ) {
         if (queueItem.previewBytes != null) {
+            val platformContext = LocalPlatformContext.current
+            // 再試行などでステータスが変わるたびに previewBytes が別インスタンスで届くため、
+            // 同じキーでメモリキャッシュを引かせて再デコード中に画像が消えないようにする
+            val previewRequest = remember(platformContext, queueItem.id, queueItem.previewBytes) {
+                ImageRequest.Builder(platformContext)
+                    .data(queueItem.previewBytes)
+                    .memoryCacheKey(queueItem.id)
+                    .placeholderMemoryCacheKey(queueItem.id)
+                    .build()
+            }
             AsyncImage(
-                model = queueItem.previewBytes,
+                model = previewRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
