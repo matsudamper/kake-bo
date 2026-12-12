@@ -7,6 +7,7 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -48,7 +49,13 @@ internal class ImageUploadLocalStorageAndroidImpl(
                 val rawImageFile = rawImageFile(id)
                 if (rawImageFile.exists()) {
                     createDownscaledPreview(rawImageFile)
-                        ?.also { previewFile.writeBytes(it) }
+                        ?.also { previewBytes ->
+                            // 保存できなくても次回作り直せばよいので、一覧の表示は止めない
+                            try {
+                                previewFile.writeBytes(previewBytes)
+                            } catch (_: IOException) {
+                            }
+                        }
                 } else {
                     null
                 }
