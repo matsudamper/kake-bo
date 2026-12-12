@@ -3,6 +3,8 @@ package net.matsudamper.money.frontend.common.feature.uploader
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -71,14 +73,36 @@ internal class ImageUploadLocalStorageAndroidImpl(
             inSampleSize = calculateInSampleSize(longerSide)
         }
         val bitmap = BitmapFactory.decodeFile(rawImageFile.path, decodeOptions) ?: return null
+        // compress後のJPEGにはEXIFが残らないため、向きを画素に反映してから保存する
+        val rotatedBitmap = rotateByExif(rawImageFile, bitmap)
         return try {
             ByteArrayOutputStream().use { outputStream ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, PREVIEW_JPEG_QUALITY, outputStream)
+                rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, PREVIEW_JPEG_QUALITY, outputStream)
                 outputStream.toByteArray()
             }
         } finally {
+            if (rotatedBitmap !== bitmap) rotatedBitmap.recycle()
             bitmap.recycle()
         }
+    }
+
+    private fun rotateByExif(rawImageFile: File, bitmap: Bitmap): Bitmap {
+        val orientation = runCatching {
+            ExifInterface(rawImageFile.path).getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL,
+            )
+        }.getOrDefault(ExifInterface.ORIENTATION_NORMAL)
+
+        val degrees = when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> return bitmap
+        }
+        val matrix = Matrix()
+        matrix.postRotate(degrees)
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
     private fun calculateInSampleSize(longerSide: Int): Int {
