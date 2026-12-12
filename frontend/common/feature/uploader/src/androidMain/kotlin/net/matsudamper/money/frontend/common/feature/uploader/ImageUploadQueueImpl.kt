@@ -6,8 +6,10 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import net.matsudamper.money.element.MoneyUsageId
 import net.matsudamper.money.frontend.common.base.image.SelectedImage
 
@@ -42,7 +44,12 @@ internal class ImageUploadQueueImpl(
         val imageBytes = selectedImage.bytes
         if (imageBytes != null) {
             localStorage.writeRawImage(id, imageBytes)
-            // previewはwritePreviewせず、readPreviewがrawImageから縮小版を作る
+            val previewBytes = withContext(Dispatchers.Default) {
+                ImagePreviewDownscaler.createPreview(imageBytes)
+            }
+            if (previewBytes != null) {
+                localStorage.writePreview(id, previewBytes)
+            }
         }
         dao.insert(
             ImageUploadRoomEntity(
