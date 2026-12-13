@@ -880,8 +880,6 @@ private fun UploadQueueItemContent(
     ) {
         if (queueItem.previewBytes != null) {
             val platformContext = LocalPlatformContext.current
-            // 再試行などでステータスが変わるたびに previewBytes が別インスタンスで届くため、
-            // 同じキーでメモリキャッシュを引かせて再デコード中に画像が消えないようにする
             val previewRequest = remember(platformContext, queueItem.id, queueItem.previewBytes) {
                 ImageRequest.Builder(platformContext)
                     .data(queueItem.previewBytes)
