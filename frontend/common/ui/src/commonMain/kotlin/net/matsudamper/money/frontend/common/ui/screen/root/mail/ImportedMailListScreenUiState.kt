@@ -52,6 +52,7 @@ public data class ImportedMailListScreenUiState(
     public data class ListItem(
         val mail: ImportedMail,
         val usages: ImmutableList<UsageItem>,
+        val isSelected: Boolean,
         val event: ListItemEvent,
     )
 

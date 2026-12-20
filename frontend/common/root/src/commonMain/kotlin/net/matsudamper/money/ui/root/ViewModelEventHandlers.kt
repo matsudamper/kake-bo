@@ -169,16 +169,15 @@ internal data class ViewModelEventHandlers(
         }
     }
 
-    suspend fun handleImportedMailScreen(handler: EventHandler<ImportedMailScreenViewModel.Event>) {
+    suspend fun handleImportedMailScreen(
+        handler: EventHandler<ImportedMailScreenViewModel.Event>,
+        navigateToBack: () -> Unit,
+    ) {
         coroutineScope {
             handler.collect(
                 object : ImportedMailScreenViewModel.Event {
                     override fun navigateToBack() {
-                        if (navController.canGoBack) {
-                            navController.back()
-                        } else {
-                            platformToolsProvider().backPressDispatcher.onBackPressed()
-                        }
+                        navigateToBack()
                     }
 
                     override fun navigateToHome() {
@@ -198,6 +197,14 @@ internal data class ViewModelEventHandlers(
                     }
                 },
             )
+        }
+    }
+
+    fun navigateToBack() {
+        if (navController.canGoBack) {
+            navController.back()
+        } else {
+            platformToolsProvider().backPressDispatcher.onBackPressed()
         }
     }
 

@@ -35,6 +35,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -71,6 +72,7 @@ public fun ImportedMailListScreen(
     modifier: Modifier = Modifier,
     uiState: ImportedMailListScreenUiState,
     windowInsets: PaddingValues,
+    detailPane: (@Composable () -> Unit)?,
 ) {
     LaunchedEffect(Unit) {
         uiState.event.onViewInitialized()
@@ -96,61 +98,82 @@ public fun ImportedMailListScreen(
             )
         },
     ) {
-        val lazyListState = rememberLazyListState()
-        val coroutineScope = rememberCoroutineScope()
-        val scrollToTopHandler = LocalScrollToTopHandler.current
-        DisposableEffect(scrollToTopHandler, lazyListState) {
-            val handler = {
-                if (lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 0) {
-                    coroutineScope.launch { lazyListState.animateScrollToItem(0) }
-                    true
-                } else {
-                    false
-                }
-            }
-            scrollToTopHandler.register(handler)
-            onDispose { scrollToTopHandler.unregister() }
-        }
-        LaunchedEffect(uiState.operation, coroutineScope) {
-            uiState.operation.collect {
-                it(
-                    object : ImportedMailListScreenUiState.Operation {
-                        override fun scrollToTop() {
-                            coroutineScope.launch {
-                                lazyListState.animateScrollToItem(0)
-                            }
-                        }
-                    },
-                )
-            }
-        }
-        var isRefreshing by remember { mutableStateOf(false) }
-        when (val loadingState = uiState.loadingState) {
-            is ImportedMailListScreenUiState.LoadingState.Loaded -> {
-                MainContent(
-                    isRefreshing = isRefreshing,
-                    modifier = modifier,
-                    uiState = loadingState,
-                    filterUiState = uiState.filters,
-                    moreLoading = uiState.event::moreLoading,
-                    lazyListState = lazyListState,
-                    refresh = uiState.event::refresh,
-                    requestRefresh = { isRefreshing = it },
-                )
-            }
-
-            is ImportedMailListScreenUiState.LoadingState.Loading -> {
-                LaunchedEffect(Unit) {
-                    delay(500)
-                    isRefreshing = false
-                }
+        Row(modifier = Modifier.fillMaxSize()) {
+            ListPane(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                uiState = uiState,
+            )
+            if (detailPane != null) {
+                VerticalDivider()
                 Box(
-                    modifier = modifier,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
-                    )
+                    detailPane()
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ListPane(
+    uiState: ImportedMailListScreenUiState,
+    modifier: Modifier = Modifier,
+) {
+    val lazyListState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    val scrollToTopHandler = LocalScrollToTopHandler.current
+    DisposableEffect(scrollToTopHandler, lazyListState) {
+        val handler = {
+            if (lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 0) {
+                coroutineScope.launch { lazyListState.animateScrollToItem(0) }
+                true
+            } else {
+                false
+            }
+        }
+        scrollToTopHandler.register(handler)
+        onDispose { scrollToTopHandler.unregister() }
+    }
+    LaunchedEffect(uiState.operation, coroutineScope) {
+        uiState.operation.collect {
+            it(
+                object : ImportedMailListScreenUiState.Operation {
+                    override fun scrollToTop() {
+                        coroutineScope.launch {
+                            lazyListState.animateScrollToItem(0)
+                        }
+                    }
+                },
+            )
+        }
+    }
+    var isRefreshing by remember { mutableStateOf(false) }
+    when (val loadingState = uiState.loadingState) {
+        is ImportedMailListScreenUiState.LoadingState.Loaded -> {
+            MainContent(
+                isRefreshing = isRefreshing,
+                modifier = modifier,
+                uiState = loadingState,
+                filterUiState = uiState.filters,
+                moreLoading = uiState.event::moreLoading,
+                lazyListState = lazyListState,
+                refresh = uiState.event::refresh,
+                requestRefresh = { isRefreshing = it },
+            )
+        }
+
+        is ImportedMailListScreenUiState.LoadingState.Loading -> {
+            LaunchedEffect(Unit) {
+                delay(500)
+                isRefreshing = false
+            }
+            Box(
+                modifier = modifier,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                )
             }
         }
     }
@@ -355,6 +378,11 @@ private fun SuggestUsageItem(
     Card(
         modifier = modifier,
         onClick = { listItem.event.onClick() },
+        colors = if (listItem.isSelected) {
+            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+        } else {
+            CardDefaults.cardColors()
+        },
     ) {
         Column(
             modifier = Modifier.fillMaxWidth()
@@ -675,6 +703,7 @@ private fun ImportedMailListScreenPreview() {
                                 mailSubject = "ご注文の確認",
                             ),
                             usages = immutableListOf(),
+                            isSelected = false,
                             event = listItemEvent,
                         ),
                     ),
@@ -686,6 +715,67 @@ private fun ImportedMailListScreenPreview() {
                 operation = emptyFlow(),
             ),
             windowInsets = PaddingValues(),
+            detailPane = null,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ImportedMailListScreenDetailPanePreview() {
+    val listItemEvent = object : ImportedMailListScreenUiState.ListItemEvent {
+        override fun onClickMailDetail() {}
+        override fun onClick() {}
+    }
+    val filters = ImportedMailListScreenUiState.Filters(
+        link = ImportedMailListScreenUiState.Filters.Link(
+            status = ImportedMailListScreenUiState.Filters.LinkStatus.Undefined,
+            updateState = {},
+        ),
+        textSearch = ImportedMailListScreenUiState.Filters.TextSearch(
+            text = "amazon",
+            onTextChanged = {},
+            onSearch = {},
+            onClear = {},
+        ),
+    )
+    AppRoot(isDarkTheme = true) {
+        ImportedMailListScreen(
+            uiState = ImportedMailListScreenUiState(
+                event = object : ImportedMailListScreenUiState.Event {
+                    override fun onViewInitialized() {}
+                    override fun moreLoading() {}
+                    override fun refresh() {}
+                },
+                filters = filters,
+                loadingState = ImportedMailListScreenUiState.LoadingState.Loaded(
+                    listItems = immutableListOf(
+                        ImportedMailListScreenUiState.ListItem(
+                            mail = ImportedMailListScreenUiState.ImportedMail(
+                                mailFrom = "noreply@example.com",
+                                mailSubject = "ご注文の確認",
+                            ),
+                            usages = immutableListOf(),
+                            isSelected = true,
+                            event = listItemEvent,
+                        ),
+                    ),
+                    showLastLoading = false,
+                ),
+                kakeboScaffoldListener = object : KakeboScaffoldListener {
+                    override fun onClickTitle() {}
+                },
+                operation = emptyFlow(),
+            ),
+            windowInsets = PaddingValues(),
+            detailPane = {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("詳細")
+                }
+            },
         )
     }
 }

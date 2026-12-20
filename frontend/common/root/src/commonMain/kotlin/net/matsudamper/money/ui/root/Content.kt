@@ -321,6 +321,7 @@ public fun Content(
                                         current = current,
                                         viewModelEventHandlers = viewModelEventHandlers,
                                         windowInsets = paddingValues.value,
+                                        navigateToBack = { viewModelEventHandlers.navigateToBack() },
                                     )
                                 }
 
