@@ -14,6 +14,7 @@ internal class ScreenNavControllerImpl(
 ) : ScreenNavController {
     private val navBackstack = BrowserNavBackstack(initial)
     private var currentHistoryIndex = 0
+    private var pendingHistoryReplaceBeforeCurrent: PendingHistoryReplaceBeforeCurrent? = null
 
     override val savedScopeKeys: Set<String>
         get() = backstackEntries.map { it.scopeKey }.toSet()
@@ -41,8 +42,14 @@ internal class ScreenNavControllerImpl(
                 val newIndex = readHistoryIndex(popStateEvent.state)
                 val delta = newIndex - currentHistoryIndex
                 currentHistoryIndex = newIndex
-                navBackstack.handlePopState(delta, currentScreenStructureProvider())
-                backstackEntries = navBackstack.entries
+                val pendingReplace = pendingHistoryReplaceBeforeCurrent
+                if (pendingReplace != null) {
+                    pendingHistoryReplaceBeforeCurrent = null
+                    restoreCurrentAfterReplacingPrevious(pendingReplace)
+                } else {
+                    navBackstack.handlePopState(delta, currentScreenStructureProvider())
+                    backstackEntries = navBackstack.entries
+                }
             },
         )
     }
@@ -56,6 +63,36 @@ internal class ScreenNavControllerImpl(
         )
         navBackstack.navigateReplace(navigation)
         backstackEntries = navBackstack.entries
+    }
+
+    override fun replaceEntryBeforeCurrent(navigation: IScreenStructure) {
+        val current = currentBackstackEntry ?: return
+        if (backstackEntries.size < 2) return
+        navBackstack.replaceEntryBeforeCurrent(navigation)
+        backstackEntries = navBackstack.entries
+
+        // ブラウザの履歴は一つ前の項目を直接書き換えられないので、一つ戻ってから URL を置き換え、現在の画面を積み直す。
+        // 一つ前の履歴がこのページのものでないとき（リロード直後など）は、履歴には手を付けない
+        if (currentHistoryIndex <= 0) return
+        pendingHistoryReplaceBeforeCurrent = PendingHistoryReplaceBeforeCurrent(
+            replacement = navigation,
+            current = current,
+        )
+        window.history.back()
+    }
+
+    private fun restoreCurrentAfterReplacingPrevious(pendingReplace: PendingHistoryReplaceBeforeCurrent) {
+        window.history.replaceState(
+            data = createHistoryState(currentHistoryIndex),
+            title = pendingReplace.replacement.direction.title,
+            url = pendingReplace.replacement.createUrl(),
+        )
+        currentHistoryIndex++
+        window.history.pushState(
+            data = createHistoryState(currentHistoryIndex),
+            title = pendingReplace.current.direction.title,
+            url = pendingReplace.current.createUrl(),
+        )
     }
 
     override fun navigate(navigation: IScreenStructure, savedState: Boolean) {
@@ -102,6 +139,11 @@ internal class ScreenNavControllerImpl(
         window.history.back()
     }
 }
+
+private class PendingHistoryReplaceBeforeCurrent(
+    val replacement: IScreenStructure,
+    val current: IScreenStructure,
+)
 
 private fun createHistoryState(index: Int): JsAny = js("({ index: index })")
 

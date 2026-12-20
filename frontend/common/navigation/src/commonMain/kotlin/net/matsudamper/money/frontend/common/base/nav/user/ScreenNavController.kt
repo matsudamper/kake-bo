@@ -26,6 +26,12 @@ public interface ScreenNavController {
 
     public fun navigateReplace(navigation: IScreenStructure)
 
+    /**
+     * 現在の画面は残したまま、バックスタックでその一つ前にある画面を差し替える。
+     * 一つ前の画面が無いときは何もしない。
+     */
+    public fun replaceEntryBeforeCurrent(navigation: IScreenStructure)
+
     public fun navigateToHome()
 
     public fun navigateToLogin()
