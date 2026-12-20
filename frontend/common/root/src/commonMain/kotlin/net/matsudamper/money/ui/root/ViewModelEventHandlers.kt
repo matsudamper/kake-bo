@@ -80,7 +80,13 @@ internal data class ViewModelEventHandlers(
                     }
 
                     override fun navigateToMailDetail(id: ImportedMailId) {
-                        navController.navigate(ScreenStructure.ImportedMail(id = id))
+                        val mailDetail = ScreenStructure.ImportedMail(id = id)
+                        // 大画面では一覧の横に詳細が出ている間も一覧を押せるので、詳細を積み重ねずに差し替える
+                        if (navController.currentBackstackEntry is ScreenStructure.ImportedMail) {
+                            navController.navigateReplace(mailDetail)
+                        } else {
+                            navController.navigate(mailDetail)
+                        }
                     }
 
                     override fun navigateToMailContent(id: ImportedMailId) {

@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
+import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import net.matsudamper.money.frontend.common.base.ImmutableList
 import net.matsudamper.money.frontend.common.base.Logger
@@ -32,6 +33,7 @@ public fun NavHost(
     navController: ScreenNavController,
     entryProvider: (IScreenStructure) -> NavEntry<IScreenStructure>,
     entryDecorators: ImmutableList<EntryDecorator>,
+    sceneStrategy: SceneStrategy<IScreenStructure>,
     onBack: () -> Unit = {
         if (navController.canGoBack) {
             navController.back()
@@ -97,6 +99,7 @@ public fun NavHost(
             },
         ),
         onBack = onBack,
+        sceneStrategies = listOf(sceneStrategy),
         predictivePopTransitionSpec = {
             ContentTransform(
                 targetContentEnter = fadeIn(
