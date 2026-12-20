@@ -4,12 +4,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -124,7 +121,6 @@ public class ImportedMailListViewModel(
                                             },
                                         )
                                     }.toImmutableList(),
-                                    isSelected = viewModelState.isLargeScreen && viewModelState.selectedMailId == mail.id,
                                     event = createMailEvent(mail = mail),
                                 )
                             }.toImmutableList(),
@@ -156,20 +152,6 @@ public class ImportedMailListViewModel(
             }
         }
     }.asStateFlow()
-
-    public val detailPaneMailIdFlow: StateFlow<ImportedMailId?> = viewModelStateFlow
-        .map { viewModelState ->
-            viewModelState.selectedMailId.takeIf { viewModelState.isLargeScreen }
-        }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-
-    public fun updateIsLargeScreen(isLargeScreen: Boolean) {
-        viewModelStateFlow.update { it.copy(isLargeScreen = isLargeScreen) }
-    }
-
-    public fun closeDetailPane() {
-        viewModelStateFlow.update { it.copy(selectedMailId = null) }
-    }
 
     public fun updateQuery(screen: ScreenStructure.Root.Add.Imported) {
         val newQuery = ViewModelState.Query(
@@ -256,12 +238,8 @@ public class ImportedMailListViewModel(
             }
 
             override fun onClick() {
-                if (viewModelStateFlow.value.isLargeScreen) {
-                    viewModelStateFlow.update { it.copy(selectedMailId = mail.id) }
-                } else {
-                    viewModelScope.launch {
-                        viewModelEventSender.send { it.navigateToMailDetail(mail.id) }
-                    }
+                viewModelScope.launch {
+                    viewModelEventSender.send { it.navigateToMailDetail(mail.id) }
                 }
             }
         }
@@ -323,8 +301,6 @@ public class ImportedMailListViewModel(
     private data class ViewModelState(
         val isLoading: Boolean = true,
         val mailState: MailState = MailState(),
-        val isLargeScreen: Boolean = false,
-        val selectedMailId: ImportedMailId? = null,
     ) {
         data class MailState(
             val cursor: String? = null,

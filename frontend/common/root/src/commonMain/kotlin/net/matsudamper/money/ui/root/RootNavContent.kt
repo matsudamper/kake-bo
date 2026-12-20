@@ -82,7 +82,6 @@ internal fun RootNavContent(
     usageCalendarHostUiStateProvider: @Composable (ScreenStructure.Root.Usage.Calendar) -> RootUsageCalendarPagerHostScreenUiState,
     usageCalendarUiStateProvider: @Composable (ScreenStructure.Root.Usage.Calendar.YearMonth?) -> RootUsageCalendarScreenUiState,
     importMailScreenUiStateProvider: @Composable (ScreenStructure.Root.Add.Imported) -> ImportedMailListScreenUiState,
-    importedMailDetailPaneProvider: @Composable () -> (@Composable () -> Unit)?,
     importMailLinkScreenUiStateProvider: @Composable (ScreenStructure.Root.Add.Import) -> ImportMailScreenUiState,
     rootHomeTabPeriodAllContentUiStateProvider: @Composable (RootHomeScreenStructure.Period) -> RootHomeTabPeriodAllContentUiState,
     homeAddTabScreenUiStateProvider: @Composable () -> HomeAddTabScreenUiState,
@@ -331,7 +330,6 @@ internal fun RootNavContent(
                         ImportedMailListScreen(
                             uiState = importMailScreenUiStateProvider(current),
                             windowInsets = windowInsets,
-                            detailPane = importedMailDetailPaneProvider(),
                         )
                     }
 

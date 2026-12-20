@@ -1,6 +1,5 @@
 package net.matsudamper.money.ui.root
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -10,7 +9,6 @@ import net.matsudamper.money.frontend.common.base.lifecycle.LocalScopedObjectSto
 import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructure
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
-import net.matsudamper.money.frontend.common.ui.LocalIsLargeScreen
 import net.matsudamper.money.frontend.common.ui.base.LocalRootScaffoldPadding
 import net.matsudamper.money.frontend.common.viewmodel.lib.EventSender
 import net.matsudamper.money.frontend.common.viewmodel.root.GlobalEvent
@@ -131,27 +129,6 @@ internal fun RootScreenContainer(
                 viewModelEventHandlers.handleMailLink(importedMailListViewModel.eventHandler)
             }
             importedMailListViewModel.rootUiStateFlow.collectAsState().value
-        },
-        importedMailDetailPaneProvider = {
-            val importedMailListViewModel = LocalViewModelProviders.current
-                .importedMailListViewModel()
-            val isLargeScreen = LocalIsLargeScreen.current
-            LaunchedEffect(importedMailListViewModel, isLargeScreen) {
-                importedMailListViewModel.updateIsLargeScreen(isLargeScreen)
-            }
-            val detailPaneMailId = importedMailListViewModel.detailPaneMailIdFlow.collectAsState().value
-            if (detailPaneMailId == null) {
-                null
-            } else {
-                {
-                    ImportedMailScreenContainer(
-                        current = ScreenStructure.ImportedMail(id = detailPaneMailId),
-                        viewModelEventHandlers = viewModelEventHandlers,
-                        windowInsets = PaddingValues(),
-                        navigateToBack = { importedMailListViewModel.closeDetailPane() },
-                    )
-                }
-            }
         },
         settingUiStateProvider = {
             settingViewModel.uiState.collectAsState().value
