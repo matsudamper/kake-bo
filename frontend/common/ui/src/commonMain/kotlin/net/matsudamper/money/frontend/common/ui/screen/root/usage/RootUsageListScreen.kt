@@ -39,9 +39,11 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.matsudamper.money.frontend.common.base.ImmutableList
+import net.matsudamper.money.frontend.common.ui.StickyHeaderState
 import net.matsudamper.money.frontend.common.ui.base.KakeBoPullToRefreshBox
 import net.matsudamper.money.frontend.common.ui.base.LocalScrollToTopHandler
 import net.matsudamper.money.frontend.common.ui.layout.GridColumn
+import net.matsudamper.money.frontend.common.ui.stickyHeaderScrollable
 
 public data class RootUsageListScreenUiState(
     val event: Event,
@@ -96,6 +98,7 @@ public data class RootUsageListScreenUiState(
 public fun RootUsageListScreen(
     modifier: Modifier = Modifier,
     uiState: RootUsageListScreenUiState,
+    stickyHeaderState: StickyHeaderState,
 ) {
     LaunchedEffect(Unit) {
         uiState.event.onViewInitialized()
@@ -139,6 +142,7 @@ public fun RootUsageListScreen(
                         uiState = uiState.loadingState,
                         paddingValues = PaddingValues(),
                         lazyListState = lazyListState,
+                        stickyHeaderState = stickyHeaderState,
                     )
                 }
 
@@ -160,10 +164,14 @@ private fun LoadedContent(
     modifier: Modifier = Modifier,
     uiState: RootUsageListScreenUiState.LoadingState.Loaded,
     lazyListState: LazyListState,
+    stickyHeaderState: StickyHeaderState,
     paddingValues: PaddingValues,
 ) {
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.stickyHeaderScrollable(
+            state = stickyHeaderState,
+            listState = lazyListState,
+        ),
         state = lazyListState,
         contentPadding = PaddingValues(
             start = paddingValues.calculateStartPadding(LayoutDirection.Ltr),
