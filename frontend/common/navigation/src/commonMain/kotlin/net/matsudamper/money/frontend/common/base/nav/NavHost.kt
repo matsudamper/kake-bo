@@ -115,14 +115,14 @@ public fun NavHost(
         state = navigationEventState,
         onBackCompleted = onBack,
     )
-    val backGesture = navigationEventState.transitionState
+    val backGestureTransition = navigationEventState.transitionState
     val backDestinationScreen = navController.backDestinationEntry
-    val frameState = if (backGesture is NavigationEventTransitionState.InProgress && backDestinationScreen != null) {
+    val frameState = if (backGestureTransition is NavigationEventTransitionState.InProgress && backDestinationScreen != null) {
         NavFrameState(
             currentScreen = backStack.last(),
             backGesture = NavFrameState.BackGesture(
                 destinationScreen = backDestinationScreen,
-                progress = backGesture.latestEvent.progress,
+                progress = backGestureTransition.latestEvent.progress,
             ),
         )
     } else {

@@ -258,7 +258,7 @@ public fun Content(
                         val rootTabBarNavigationStrategy = remember(navController) {
                             RootTabBarNavigationStrategy(navController)
                         }
-                        val scaffoldDecorators = remember(rootTabBarNavigationStrategy) {
+                        val entryDecorators = remember(rootTabBarNavigationStrategy) {
                             immutableListOf(rootTabBarNavigationStrategy.entryDecorator)
                         }
                         NavHost(
@@ -268,7 +268,7 @@ public fun Content(
                                     onBack()
                                 }
                             },
-                            entryDecorators = scaffoldDecorators,
+                            entryDecorators = entryDecorators,
                             frameStrategy = rootTabBarNavigationStrategy.frameStrategy,
                             entryProvider = entryProvider(
                                 fallback = { unknownScreen ->

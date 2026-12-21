@@ -60,7 +60,7 @@ public val LocalRootScaffoldPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues(0.dp) }
 
 /** バーはタブ画面に重ねて描くので、バーの下に画面が潜らないようにタブ画面の外側で空ける領域 */
-private val LocalNavigationAreaPadding: ProvidableCompositionLocal<PaddingValues> =
+private val LocalTabBarAreaPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues(0.dp) }
 
 /**
@@ -89,7 +89,7 @@ public class RootTabBarNavigationStrategy(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(LocalNavigationAreaPadding.current),
+                        .padding(LocalTabBarAreaPadding.current),
                 ) {
                     content()
                 }
@@ -105,37 +105,37 @@ public class RootTabBarNavigationStrategy(
         val backGesture = state.backGesture
         val backDestinationTab = (backGesture?.destinationScreen as? ScreenStructure.Root)?.toRootScreenTab()
 
-        val lastTab = remember { mutableStateOf(currentTab ?: RootScreenTab.Home) }
+        val lastSelectedTab = remember { mutableStateOf(currentTab ?: RootScreenTab.Home) }
         LaunchedEffect(currentTab) {
             if (currentTab != null) {
-                lastTab.value = currentTab
+                lastSelectedTab.value = currentTab
             }
         }
-        val navigationVisibleFraction = rememberNavigationVisibleFraction(
-            currentScreenHasNavigation = currentTab != null,
+        val tabBarVisibleFraction = rememberTabBarVisibleFraction(
+            currentScreenHasTabBar = currentTab != null,
             backGesture = backGesture,
-            backDestinationHasNavigation = backDestinationTab != null,
+            backDestinationHasTabBar = backDestinationTab != null,
         )
-        RootHostScaffoldContent(
-            currentScreen = currentTab ?: backDestinationTab ?: lastTab.value,
+        RootTabBarScaffold(
+            selectedTab = currentTab ?: backDestinationTab ?: lastSelectedTab.value,
             onClickTab = { clickedTab ->
                 if (clickedTab == currentTab) {
-                    val scrolled = scrollToTopHandlers[currentScreen.sameScreenId]
+                    val scrolledToTop = scrollToTopHandlers[currentScreen.sameScreenId]
                         ?.requestScrollToTop() ?: false
-                    if (scrolled.not()) {
+                    if (scrolledToTop.not()) {
                         navController.navigate(clickedTab.toHomeScreenStructure())
                     }
                 } else {
                     navController.navigate(clickedTab.toHomeScreenStructure())
                 }
             },
-            navigationVisibleFraction = { navigationVisibleFraction.value },
+            tabBarVisibleFraction = { tabBarVisibleFraction.value },
             windowInsets = WindowInsets.safeDrawing.asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
-        ) { rootScreenPadding, navigationAreaPadding ->
+        ) { rootScreenPadding, tabBarAreaPadding ->
             CompositionLocalProvider(
                 LocalRootScaffoldPadding provides rootScreenPadding,
-                LocalNavigationAreaPadding provides navigationAreaPadding,
+                LocalTabBarAreaPadding provides tabBarAreaPadding,
             ) {
                 content()
             }
@@ -144,27 +144,27 @@ public class RootTabBarNavigationStrategy(
 }
 
 @Composable
-private fun rememberNavigationVisibleFraction(
-    currentScreenHasNavigation: Boolean,
+private fun rememberTabBarVisibleFraction(
+    currentScreenHasTabBar: Boolean,
     backGesture: NavFrameState.BackGesture?,
-    backDestinationHasNavigation: Boolean,
+    backDestinationHasTabBar: Boolean,
 ): Animatable<Float, AnimationVector1D> {
-    val currentFraction = if (currentScreenHasNavigation) 1f else 0f
-    val fraction = remember { Animatable(currentFraction) }
+    val currentFraction = if (currentScreenHasTabBar) 1f else 0f
+    val visibleFraction = remember { Animatable(currentFraction) }
     val gestureFraction = if (backGesture == null) {
         null
     } else {
-        val destinationFraction = if (backDestinationHasNavigation) 1f else 0f
+        val destinationFraction = if (backDestinationHasTabBar) 1f else 0f
         currentFraction + (destinationFraction - currentFraction) * backGesture.progress
     }
     LaunchedEffect(currentFraction, gestureFraction) {
         if (gestureFraction == null) {
-            fraction.animateTo(currentFraction)
+            visibleFraction.animateTo(currentFraction)
         } else {
-            fraction.snapTo(gestureFraction)
+            visibleFraction.snapTo(gestureFraction)
         }
     }
-    return fraction
+    return visibleFraction
 }
 
 private fun ScreenStructure.Root.toRootScreenTab(): RootScreenTab {
@@ -185,60 +185,60 @@ private fun RootScreenTab.toHomeScreenStructure(): IScreenStructure {
     }
 }
 
-private enum class RootHostScaffoldSlot {
-    Navigation,
+private enum class RootTabBarScaffoldSlot {
+    TabBar,
     Content,
 }
 
 /**
- * [navigationVisibleFraction] は配置時にだけ読むので、バーの出し入れで再コンポーズも再計測も起きない
+ * [tabBarVisibleFraction] は配置時にだけ読むので、バーの出し入れで再コンポーズも再計測も起きない
  */
 @Composable
-private fun RootHostScaffoldLayout(
+private fun RootTabBarScaffoldLayout(
     isLargeScreen: Boolean,
     windowInsets: PaddingValues,
-    navigationVisibleFraction: () -> Float,
-    navigation: @Composable () -> Unit,
+    tabBarVisibleFraction: () -> Float,
+    tabBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (rootScreenPadding: PaddingValues, navigationAreaPadding: PaddingValues) -> Unit,
+    content: @Composable (rootScreenPadding: PaddingValues, tabBarAreaPadding: PaddingValues) -> Unit,
 ) {
     SubcomposeLayout(modifier) { constraints ->
-        val navigationPlaceables = subcompose(RootHostScaffoldSlot.Navigation, navigation)
+        val tabBarPlaceables = subcompose(RootTabBarScaffoldSlot.TabBar, tabBar)
             .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        val navigationWidth = navigationPlaceables.maxOfOrNull { it.width } ?: 0
-        val navigationHeight = navigationPlaceables.maxOfOrNull { it.height } ?: 0
+        val tabBarWidth = tabBarPlaceables.maxOfOrNull { it.width } ?: 0
+        val tabBarHeight = tabBarPlaceables.maxOfOrNull { it.height } ?: 0
         val rootScreenPadding: PaddingValues
-        val navigationAreaPadding: PaddingValues
+        val tabBarAreaPadding: PaddingValues
         if (isLargeScreen) {
             rootScreenPadding = PaddingValues(
                 top = windowInsets.calculateTopPadding(),
                 end = windowInsets.calculateEndPadding(layoutDirection),
             )
-            navigationAreaPadding = PaddingValues(start = navigationWidth.toDp())
+            tabBarAreaPadding = PaddingValues(start = tabBarWidth.toDp())
         } else {
             rootScreenPadding = PaddingValues(
                 start = windowInsets.calculateStartPadding(layoutDirection),
                 top = windowInsets.calculateTopPadding(),
                 end = windowInsets.calculateEndPadding(layoutDirection),
             )
-            navigationAreaPadding = PaddingValues(bottom = navigationHeight.toDp())
+            tabBarAreaPadding = PaddingValues(bottom = tabBarHeight.toDp())
         }
-        val contentPlaceables = subcompose(RootHostScaffoldSlot.Content) { content(rootScreenPadding, navigationAreaPadding) }
+        val contentPlaceables = subcompose(RootTabBarScaffoldSlot.Content) { content(rootScreenPadding, tabBarAreaPadding) }
             .map { it.measure(constraints) }
         layout(constraints.maxWidth, constraints.maxHeight) {
             contentPlaceables.forEach { it.place(0, 0) }
-            val fraction = navigationVisibleFraction()
-            if (fraction > 0f) {
-                navigationPlaceables.forEach { placeable ->
+            val visibleFraction = tabBarVisibleFraction()
+            if (visibleFraction > 0f) {
+                tabBarPlaceables.forEach { placeable ->
                     if (isLargeScreen) {
                         placeable.placeRelative(
-                            x = -(placeable.width * (1f - fraction)).roundToInt(),
+                            x = -(placeable.width * (1f - visibleFraction)).roundToInt(),
                             y = 0,
                         )
                     } else {
                         placeable.placeRelative(
                             x = 0,
-                            y = constraints.maxHeight - (placeable.height * fraction).roundToInt(),
+                            y = constraints.maxHeight - (placeable.height * visibleFraction).roundToInt(),
                         )
                     }
                 }
@@ -248,22 +248,22 @@ private fun RootHostScaffoldLayout(
 }
 
 @Composable
-private fun RootHostScaffoldContent(
-    currentScreen: RootScreenTab,
+private fun RootTabBarScaffold(
+    selectedTab: RootScreenTab,
     onClickTab: (RootScreenTab) -> Unit,
-    navigationVisibleFraction: () -> Float,
+    tabBarVisibleFraction: () -> Float,
     windowInsets: PaddingValues,
     modifier: Modifier = Modifier,
-    content: @Composable (rootScreenPadding: PaddingValues, navigationAreaPadding: PaddingValues) -> Unit,
+    content: @Composable (rootScreenPadding: PaddingValues, tabBarAreaPadding: PaddingValues) -> Unit,
 ) {
     val isLargeScreen = LocalIsLargeScreen.current
-    RootHostScaffoldLayout(
+    RootTabBarScaffoldLayout(
         isLargeScreen = isLargeScreen,
         windowInsets = windowInsets,
-        navigationVisibleFraction = navigationVisibleFraction,
+        tabBarVisibleFraction = tabBarVisibleFraction,
         modifier = modifier,
         content = content,
-        navigation = {
+        tabBar = {
             if (isLargeScreen) {
                 Row(
                     modifier = Modifier
@@ -274,7 +274,7 @@ private fun RootHostScaffoldContent(
                         modifier = Modifier.padding(top = 8.dp),
                     ) {
                         NavigationRailItem(
-                            selected = currentScreen == RootScreenTab.Home,
+                            selected = selectedTab == RootScreenTab.Home,
                             onClick = { onClickTab(RootScreenTab.Home) },
                             icon = {
                                 Icon(painter = painterResource(Res.drawable.ic_home), contentDescription = null)
@@ -287,7 +287,7 @@ private fun RootHostScaffoldContent(
                             },
                         )
                         NavigationRailItem(
-                            selected = currentScreen == RootScreenTab.List,
+                            selected = selectedTab == RootScreenTab.List,
                             onClick = { onClickTab(RootScreenTab.List) },
                             icon = {
                                 Icon(painter = painterResource(Res.drawable.ic_list), contentDescription = null)
@@ -300,7 +300,7 @@ private fun RootHostScaffoldContent(
                             },
                         )
                         NavigationRailItem(
-                            selected = currentScreen == RootScreenTab.Add,
+                            selected = selectedTab == RootScreenTab.Add,
                             onClick = { onClickTab(RootScreenTab.Add) },
                             icon = {
                                 Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null)
@@ -313,7 +313,7 @@ private fun RootHostScaffoldContent(
                             },
                         )
                         NavigationRailItem(
-                            selected = currentScreen == RootScreenTab.Settings,
+                            selected = selectedTab == RootScreenTab.Settings,
                             onClick = { onClickTab(RootScreenTab.Settings) },
                             icon = {
                                 Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = null)
@@ -339,7 +339,7 @@ private fun RootHostScaffoldContent(
                         .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
                 ) {
                     NavigationBarItem(
-                        selected = currentScreen == RootScreenTab.Home,
+                        selected = selectedTab == RootScreenTab.Home,
                         onClick = { onClickTab(RootScreenTab.Home) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_home), contentDescription = null)
@@ -352,7 +352,7 @@ private fun RootHostScaffoldContent(
                         },
                     )
                     NavigationBarItem(
-                        selected = currentScreen == RootScreenTab.List,
+                        selected = selectedTab == RootScreenTab.List,
                         onClick = { onClickTab(RootScreenTab.List) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_list), contentDescription = null)
@@ -365,7 +365,7 @@ private fun RootHostScaffoldContent(
                         },
                     )
                     NavigationBarItem(
-                        selected = currentScreen == RootScreenTab.Add,
+                        selected = selectedTab == RootScreenTab.Add,
                         onClick = { onClickTab(RootScreenTab.Add) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null)
@@ -378,7 +378,7 @@ private fun RootHostScaffoldContent(
                         },
                     )
                     NavigationBarItem(
-                        selected = currentScreen == RootScreenTab.Settings,
+                        selected = selectedTab == RootScreenTab.Settings,
                         onClick = { onClickTab(RootScreenTab.Settings) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = null)
