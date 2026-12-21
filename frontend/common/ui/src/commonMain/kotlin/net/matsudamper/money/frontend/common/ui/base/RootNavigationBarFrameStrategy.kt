@@ -3,11 +3,9 @@ package net.matsudamper.money.frontend.common.ui.base
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import net.matsudamper.money.frontend.common.base.nav.EntryDecorator
 import net.matsudamper.money.frontend.common.base.nav.NavFrameState
 import net.matsudamper.money.frontend.common.base.nav.NavFrameStrategy
@@ -28,8 +25,8 @@ import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructu
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 
-private val LocalNavigationBarAreaPadding: ProvidableCompositionLocal<PaddingValues> =
-    staticCompositionLocalOf { PaddingValues(0.dp) }
+private val LocalNavigationBarArea: ProvidableCompositionLocal<NavigationBarArea> =
+    staticCompositionLocalOf { NavigationBarArea() }
 
 @Stable
 public class RootNavigationBarFrameStrategy(
@@ -53,7 +50,7 @@ public class RootNavigationBarFrameStrategy(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(LocalNavigationBarAreaPadding.current),
+                        .navigationBarAreaPadding(LocalNavigationBarArea.current),
                 ) {
                     content()
                 }
@@ -81,6 +78,7 @@ public class RootNavigationBarFrameStrategy(
             backGesture = backGesture,
             backDestinationHasNavigationBar = backDestinationTab != null,
         )
+        val navigationBarArea = remember { NavigationBarArea() }
         RootHostScaffoldContent(
             selectedTab = currentTab ?: backDestinationTab ?: lastSelectedTab.value,
             onClickTab = { clickedTab ->
@@ -94,13 +92,14 @@ public class RootNavigationBarFrameStrategy(
                     navController.navigate(clickedTab.toHomeScreenStructure())
                 }
             },
+            navigationBarArea = navigationBarArea,
             navigationBarVisibleFraction = { navigationBarVisibleFraction.value },
             windowInsets = WindowInsets.safeDrawing.asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
-        ) { rootScreenPadding, navigationBarAreaPadding ->
+        ) { rootScreenPadding ->
             CompositionLocalProvider(
                 LocalRootScaffoldPadding provides rootScreenPadding,
-                LocalNavigationBarAreaPadding provides navigationBarAreaPadding,
+                LocalNavigationBarArea provides navigationBarArea,
             ) {
                 content()
             }
