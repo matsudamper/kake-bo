@@ -24,6 +24,8 @@ internal class ScreenNavControllerImpl(
             return backstackEntries.lastOrNull()
         }
     override val canGoBack: Boolean = true
+    override val backDestinationEntry: IScreenStructure?
+        get() = backstackEntries.getOrNull(backstackEntries.lastIndex - 1)
 
     init {
         window.history.replaceState(
