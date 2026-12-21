@@ -41,7 +41,7 @@ import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 import net.matsudamper.money.frontend.common.di.LocalKoin
 import net.matsudamper.money.frontend.common.ui.base.KakeboScaffoldListener
 import net.matsudamper.money.frontend.common.ui.base.MySnackBarHost
-import net.matsudamper.money.frontend.common.ui.base.RootTabBarFrameStrategy
+import net.matsudamper.money.frontend.common.ui.base.RootNavigationBarFrameStrategy
 import net.matsudamper.money.frontend.common.ui.screen.status.NotFoundScreen
 import net.matsudamper.money.frontend.common.ui.screen.status.ServerErrorScreen
 import net.matsudamper.money.frontend.common.ui.screen.status.ServerErrorScreenUiState
@@ -255,11 +255,11 @@ public fun Content(
                                 )
                             }
                         }
-                        val rootTabBarFrameStrategy = remember(navController) {
-                            RootTabBarFrameStrategy(navController)
+                        val rootNavigationBarFrameStrategy = remember(navController) {
+                            RootNavigationBarFrameStrategy(navController)
                         }
-                        val entryDecorators = remember(rootTabBarFrameStrategy) {
-                            immutableListOf(rootTabBarFrameStrategy.entryDecorator)
+                        val entryDecorators = remember(rootNavigationBarFrameStrategy) {
+                            immutableListOf(rootNavigationBarFrameStrategy.entryDecorator)
                         }
                         NavHost(
                             navController = navController,
@@ -269,7 +269,7 @@ public fun Content(
                                 }
                             },
                             entryDecorators = entryDecorators,
-                            frameStrategy = rootTabBarFrameStrategy,
+                            frameStrategy = rootNavigationBarFrameStrategy,
                             entryProvider = entryProvider(
                                 fallback = { unknownScreen ->
                                     when (unknownScreen) {

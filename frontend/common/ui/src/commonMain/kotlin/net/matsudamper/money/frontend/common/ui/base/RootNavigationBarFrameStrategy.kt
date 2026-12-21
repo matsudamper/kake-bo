@@ -28,21 +28,21 @@ import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructu
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 
-/** バーはタブ画面に重ねて描くので、バーの下に画面が潜らないようにタブ画面の外側で空ける領域 */
-private val LocalTabBarAreaPadding: ProvidableCompositionLocal<PaddingValues> =
+/** NavigationBarはタブ画面に重ねて描くので、NavigationBarの下に画面が潜らないようにタブ画面の外側で空ける領域 */
+private val LocalNavigationBarAreaPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues(0.dp) }
 
 /**
  * BottomBar と NavigationRail を画面の遷移アニメーションの外に置く。
- * タブの切り替えではバーを動かさず、タブ以外の画面との行き来ではバックジェスチャーの進捗に合わせてバーを出し入れする。
+ * タブの切り替えではNavigationBarを動かさず、タブ以外の画面との行き来ではバックジェスチャーの進捗に合わせてNavigationBarを出し入れする。
  */
 @Stable
-public class RootTabBarFrameStrategy(
+public class RootNavigationBarFrameStrategy(
     private val navController: ScreenNavController,
 ) : NavFrameStrategy {
     private val scrollToTopHandlers = mutableMapOf<String, ScrollToTopHandler>()
 
-    /** タブ画面ごとのスクロールTOPの受け口と、バーの下に潜らないための余白を付ける。NavHost に一緒に渡す */
+    /** タブ画面ごとのスクロールTOPの受け口と、NavigationBarの下に潜らないための余白を付ける。NavHost に一緒に渡す */
     public val entryDecorator: EntryDecorator = EntryDecorator { structure, content ->
         if (structure is ScreenStructure.Root) {
             val scrollToTopHandler = remember { ScrollToTopHandler() }
@@ -59,7 +59,7 @@ public class RootTabBarFrameStrategy(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(LocalTabBarAreaPadding.current),
+                        .padding(LocalNavigationBarAreaPadding.current),
                 ) {
                     content()
                 }
@@ -82,10 +82,10 @@ public class RootTabBarFrameStrategy(
                 lastSelectedTab.value = currentTab
             }
         }
-        val tabBarVisibleFraction = rememberTabBarVisibleFraction(
-            currentScreenHasTabBar = currentTab != null,
+        val navigationBarVisibleFraction = rememberNavigationBarVisibleFraction(
+            currentScreenHasNavigationBar = currentTab != null,
             backGesture = backGesture,
-            backDestinationHasTabBar = backDestinationTab != null,
+            backDestinationHasNavigationBar = backDestinationTab != null,
         )
         RootHostScaffoldContent(
             selectedTab = currentTab ?: backDestinationTab ?: lastSelectedTab.value,
@@ -100,13 +100,13 @@ public class RootTabBarFrameStrategy(
                     navController.navigate(clickedTab.toHomeScreenStructure())
                 }
             },
-            tabBarVisibleFraction = { tabBarVisibleFraction.value },
+            navigationBarVisibleFraction = { navigationBarVisibleFraction.value },
             windowInsets = WindowInsets.safeDrawing.asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
-        ) { rootScreenPadding, tabBarAreaPadding ->
+        ) { rootScreenPadding, navigationBarAreaPadding ->
             CompositionLocalProvider(
                 LocalRootScaffoldPadding provides rootScreenPadding,
-                LocalTabBarAreaPadding provides tabBarAreaPadding,
+                LocalNavigationBarAreaPadding provides navigationBarAreaPadding,
             ) {
                 content()
             }
@@ -115,17 +115,17 @@ public class RootTabBarFrameStrategy(
 }
 
 @Composable
-private fun rememberTabBarVisibleFraction(
-    currentScreenHasTabBar: Boolean,
+private fun rememberNavigationBarVisibleFraction(
+    currentScreenHasNavigationBar: Boolean,
     backGesture: NavFrameState.BackGesture?,
-    backDestinationHasTabBar: Boolean,
+    backDestinationHasNavigationBar: Boolean,
 ): Animatable<Float, AnimationVector1D> {
-    val currentFraction = if (currentScreenHasTabBar) 1f else 0f
+    val currentFraction = if (currentScreenHasNavigationBar) 1f else 0f
     val visibleFraction = remember { Animatable(currentFraction) }
     val gestureFraction = if (backGesture == null) {
         null
     } else {
-        val destinationFraction = if (backDestinationHasTabBar) 1f else 0f
+        val destinationFraction = if (backDestinationHasNavigationBar) 1f else 0f
         currentFraction + (destinationFraction - currentFraction) * backGesture.progress
     }
     LaunchedEffect(currentFraction, gestureFraction) {

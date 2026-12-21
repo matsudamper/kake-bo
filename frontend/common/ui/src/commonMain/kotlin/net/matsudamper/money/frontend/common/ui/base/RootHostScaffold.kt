@@ -45,50 +45,50 @@ public val LocalRootScaffoldPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues(0.dp) }
 
 private enum class RootHostScaffoldSlot {
-    TabBar,
+    NavigationBar,
     Content,
 }
 
 /**
- * [tabBarVisibleFraction] は配置時にだけ読むので、バーの出し入れで再コンポーズも再計測も起きない
+ * [navigationBarVisibleFraction] は配置時にだけ読むので、NavigationBarの出し入れで再コンポーズも再計測も起きない
  */
 @Composable
 private fun RootHostScaffoldLayout(
     isLargeScreen: Boolean,
     windowInsets: PaddingValues,
-    tabBarVisibleFraction: () -> Float,
-    tabBar: @Composable () -> Unit,
+    navigationBarVisibleFraction: () -> Float,
+    navigationBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (rootScreenPadding: PaddingValues, tabBarAreaPadding: PaddingValues) -> Unit,
+    content: @Composable (rootScreenPadding: PaddingValues, navigationBarAreaPadding: PaddingValues) -> Unit,
 ) {
     SubcomposeLayout(modifier) { constraints ->
-        val tabBarPlaceables = subcompose(RootHostScaffoldSlot.TabBar, tabBar)
+        val navigationBarPlaceables = subcompose(RootHostScaffoldSlot.NavigationBar, navigationBar)
             .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
-        val tabBarWidth = tabBarPlaceables.maxOfOrNull { it.width } ?: 0
-        val tabBarHeight = tabBarPlaceables.maxOfOrNull { it.height } ?: 0
+        val navigationBarWidth = navigationBarPlaceables.maxOfOrNull { it.width } ?: 0
+        val navigationBarHeight = navigationBarPlaceables.maxOfOrNull { it.height } ?: 0
         val rootScreenPadding: PaddingValues
-        val tabBarAreaPadding: PaddingValues
+        val navigationBarAreaPadding: PaddingValues
         if (isLargeScreen) {
             rootScreenPadding = PaddingValues(
                 top = windowInsets.calculateTopPadding(),
                 end = windowInsets.calculateEndPadding(layoutDirection),
             )
-            tabBarAreaPadding = PaddingValues(start = tabBarWidth.toDp())
+            navigationBarAreaPadding = PaddingValues(start = navigationBarWidth.toDp())
         } else {
             rootScreenPadding = PaddingValues(
                 start = windowInsets.calculateStartPadding(layoutDirection),
                 top = windowInsets.calculateTopPadding(),
                 end = windowInsets.calculateEndPadding(layoutDirection),
             )
-            tabBarAreaPadding = PaddingValues(bottom = tabBarHeight.toDp())
+            navigationBarAreaPadding = PaddingValues(bottom = navigationBarHeight.toDp())
         }
-        val contentPlaceables = subcompose(RootHostScaffoldSlot.Content) { content(rootScreenPadding, tabBarAreaPadding) }
+        val contentPlaceables = subcompose(RootHostScaffoldSlot.Content) { content(rootScreenPadding, navigationBarAreaPadding) }
             .map { it.measure(constraints) }
         layout(constraints.maxWidth, constraints.maxHeight) {
             contentPlaceables.forEach { it.place(0, 0) }
-            val visibleFraction = tabBarVisibleFraction()
+            val visibleFraction = navigationBarVisibleFraction()
             if (visibleFraction > 0f) {
-                tabBarPlaceables.forEach { placeable ->
+                navigationBarPlaceables.forEach { placeable ->
                     if (isLargeScreen) {
                         placeable.placeRelative(
                             x = -(placeable.width * (1f - visibleFraction)).roundToInt(),
@@ -110,19 +110,19 @@ private fun RootHostScaffoldLayout(
 internal fun RootHostScaffoldContent(
     selectedTab: RootScreenTab,
     onClickTab: (RootScreenTab) -> Unit,
-    tabBarVisibleFraction: () -> Float,
+    navigationBarVisibleFraction: () -> Float,
     windowInsets: PaddingValues,
     modifier: Modifier = Modifier,
-    content: @Composable (rootScreenPadding: PaddingValues, tabBarAreaPadding: PaddingValues) -> Unit,
+    content: @Composable (rootScreenPadding: PaddingValues, navigationBarAreaPadding: PaddingValues) -> Unit,
 ) {
     val isLargeScreen = LocalIsLargeScreen.current
     RootHostScaffoldLayout(
         isLargeScreen = isLargeScreen,
         windowInsets = windowInsets,
-        tabBarVisibleFraction = tabBarVisibleFraction,
+        navigationBarVisibleFraction = navigationBarVisibleFraction,
         modifier = modifier,
         content = content,
-        tabBar = {
+        navigationBar = {
             if (isLargeScreen) {
                 Row(
                     modifier = Modifier
@@ -280,14 +280,14 @@ private fun RootHostScaffoldPreviewContent() {
     RootHostScaffoldContent(
         selectedTab = RootScreenTab.List,
         onClickTab = {},
-        tabBarVisibleFraction = { 1f },
+        navigationBarVisibleFraction = { 1f },
         windowInsets = PaddingValues(0.dp),
         modifier = Modifier.fillMaxSize(),
-    ) { rootScreenPadding, tabBarAreaPadding ->
+    ) { rootScreenPadding, navigationBarAreaPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(tabBarAreaPadding)
+                .padding(navigationBarAreaPadding)
                 .padding(rootScreenPadding)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
