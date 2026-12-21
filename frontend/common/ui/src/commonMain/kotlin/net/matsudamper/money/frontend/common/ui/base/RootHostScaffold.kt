@@ -3,6 +3,7 @@ package net.matsudamper.money.frontend.common.ui.base
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -58,6 +59,10 @@ import org.jetbrains.compose.resources.painterResource
 public val LocalRootScaffoldPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues(0.dp) }
 
+/** バーはタブ画面に重ねて描くので、バーの下に画面が潜らないようにタブ画面の外側で空ける領域 */
+private val LocalNavigationAreaPadding: ProvidableCompositionLocal<PaddingValues> =
+    staticCompositionLocalOf { PaddingValues(0.dp) }
+
 /**
  * BottomBar と NavigationRail を画面の遷移アニメーションの外に置く。
  * タブの切り替えではバーを動かさず、タブ以外の画面との行き来ではバックジェスチャーの進捗に合わせてバーを出し入れする。
@@ -81,7 +86,13 @@ public class RootTabBarNavigationStrategy(
                 }
             }
             CompositionLocalProvider(LocalScrollToTopHandler provides scrollToTopHandler) {
-                content()
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(LocalNavigationAreaPadding.current),
+                ) {
+                    content()
+                }
             }
         } else {
             content()
@@ -121,8 +132,11 @@ public class RootTabBarNavigationStrategy(
             navigationVisibleFraction = { navigationVisibleFraction.value },
             windowInsets = WindowInsets.safeDrawing.asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
-        ) { rootScreenPadding ->
-            CompositionLocalProvider(LocalRootScaffoldPadding provides rootScreenPadding) {
+        ) { rootScreenPadding, navigationAreaPadding ->
+            CompositionLocalProvider(
+                LocalRootScaffoldPadding provides rootScreenPadding,
+                LocalNavigationAreaPadding provides navigationAreaPadding,
+            ) {
                 content()
             }
         }
@@ -186,28 +200,30 @@ private fun RootHostScaffoldLayout(
     navigationVisibleFraction: () -> Float,
     navigation: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (PaddingValues) -> Unit,
+    content: @Composable (rootScreenPadding: PaddingValues, navigationAreaPadding: PaddingValues) -> Unit,
 ) {
     SubcomposeLayout(modifier) { constraints ->
         val navigationPlaceables = subcompose(RootHostScaffoldSlot.Navigation, navigation)
             .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
         val navigationWidth = navigationPlaceables.maxOfOrNull { it.width } ?: 0
         val navigationHeight = navigationPlaceables.maxOfOrNull { it.height } ?: 0
-        val rootScreenPadding = if (isLargeScreen) {
-            PaddingValues(
-                start = navigationWidth.toDp(),
+        val rootScreenPadding: PaddingValues
+        val navigationAreaPadding: PaddingValues
+        if (isLargeScreen) {
+            rootScreenPadding = PaddingValues(
                 top = windowInsets.calculateTopPadding(),
                 end = windowInsets.calculateEndPadding(layoutDirection),
             )
+            navigationAreaPadding = PaddingValues(start = navigationWidth.toDp())
         } else {
-            PaddingValues(
+            rootScreenPadding = PaddingValues(
                 start = windowInsets.calculateStartPadding(layoutDirection),
                 top = windowInsets.calculateTopPadding(),
                 end = windowInsets.calculateEndPadding(layoutDirection),
-                bottom = navigationHeight.toDp(),
             )
+            navigationAreaPadding = PaddingValues(bottom = navigationHeight.toDp())
         }
-        val contentPlaceables = subcompose(RootHostScaffoldSlot.Content) { content(rootScreenPadding) }
+        val contentPlaceables = subcompose(RootHostScaffoldSlot.Content) { content(rootScreenPadding, navigationAreaPadding) }
             .map { it.measure(constraints) }
         layout(constraints.maxWidth, constraints.maxHeight) {
             contentPlaceables.forEach { it.place(0, 0) }
@@ -238,7 +254,7 @@ private fun RootHostScaffoldContent(
     navigationVisibleFraction: () -> Float,
     windowInsets: PaddingValues,
     modifier: Modifier = Modifier,
-    content: @Composable (PaddingValues) -> Unit,
+    content: @Composable (rootScreenPadding: PaddingValues, navigationAreaPadding: PaddingValues) -> Unit,
 ) {
     val isLargeScreen = LocalIsLargeScreen.current
     RootHostScaffoldLayout(
