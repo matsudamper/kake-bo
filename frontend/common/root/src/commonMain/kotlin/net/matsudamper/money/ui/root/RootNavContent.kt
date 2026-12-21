@@ -22,6 +22,7 @@ import net.matsudamper.money.frontend.common.base.notification.NotificationUsage
 import net.matsudamper.money.frontend.common.di.LocalKoin
 import net.matsudamper.money.frontend.common.ui.StickyHeaderState
 import net.matsudamper.money.frontend.common.ui.base.LocalRootScaffoldPadding
+import net.matsudamper.money.frontend.common.ui.rememberSaveableStickyHeaderState
 import net.matsudamper.money.frontend.common.ui.screen.root.home.RootHomeMonthlyCategoryScreen
 import net.matsudamper.money.frontend.common.ui.screen.root.home.RootHomeMonthlySubCategoryScreen
 import net.matsudamper.money.frontend.common.ui.screen.root.home.RootHomeTabPeriodAllContentUiState
@@ -93,6 +94,18 @@ internal fun RootNavContent(
     )
     val koin = LocalKoin.current
     val usageHost = rememberSaveableStateHolder(SavedStateHolderKey.UsageHost)
+    val usageRootScreen = remember {
+        movableContentOf { stickyHeaderState: StickyHeaderState, rootUiState: RootUsageHostScreenUiState, content: @Composable () -> Unit ->
+            RootUsageHostScreen(
+                modifier = Modifier.fillMaxSize(),
+                stickyHeaderState = stickyHeaderState,
+                uiState = rootUiState,
+                windowInsets = LocalRootScaffoldPadding.current,
+            ) {
+                content()
+            }
+        }
+    }
     val loginCheckUseCase = LocalGlobalEventHandlerLoginCheckUseCaseDelegate.current
     when (current) {
         is RootHomeScreenStructure -> {
@@ -255,33 +268,19 @@ internal fun RootNavContent(
         }
 
         is ScreenStructure.Root.Usage -> {
-            val stickyHeaderState = remember {
-                StickyHeaderState(
-                    enterAlways = false,
-                )
-            }
             tabHolder.SaveableStateProvider(ScreenStructure.Root.Usage::class.toString()) {
-                val rootScreen = remember {
-                    movableContentOf { rootUiState: RootUsageHostScreenUiState, content: @Composable () -> Unit ->
-                        RootUsageHostScreen(
-                            modifier = Modifier.fillMaxSize(),
-                            stickyHeaderState = stickyHeaderState,
-                            uiState = rootUiState,
-                            windowInsets = LocalRootScaffoldPadding.current,
-                        ) {
-                            content()
-                        }
-                    }
-                }
-
+                val usageStickyHeaderState = rememberSaveableStickyHeaderState(enterAlways = false)
                 when (current) {
                     is ScreenStructure.Root.Usage.Calendar -> {
                         val uiState = usageCalendarHostUiStateProvider(current)
-                        rootScreen(uiState.hostScreenUiState.copy(type = RootUsageHostScreenUiState.Type.Calendar)) {
+                        usageRootScreen(
+                            usageStickyHeaderState,
+                            uiState.hostScreenUiState.copy(type = RootUsageHostScreenUiState.Type.Calendar),
+                        ) {
                             RootUsageCalendarPagerHostScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 uiState = uiState,
-                                stickyHeaderState = stickyHeaderState,
+                                stickyHeaderState = usageStickyHeaderState,
                                 uiStateProvider = { navigation ->
                                     usageCalendarUiStateProvider(navigation.yearMonth)
                                 },
@@ -292,7 +291,8 @@ internal fun RootNavContent(
                     is ScreenStructure.Root.Usage.List -> {
                         usageHost.SaveableStateProvider(ScreenStructure.Root.Usage.List::class.toString()) {
                             val uiState = usageListUiStateProvider()
-                            rootScreen(
+                            usageRootScreen(
+                                usageStickyHeaderState,
                                 uiState.hostScreenUiState.copy(
                                     type = RootUsageHostScreenUiState.Type.List,
                                     header = RootUsageHostScreenUiState.Header.None,
@@ -301,7 +301,7 @@ internal fun RootNavContent(
                                 RootUsageListScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     uiState = uiState,
-                                    stickyHeaderState = stickyHeaderState,
+                                    stickyHeaderState = usageStickyHeaderState,
                                 )
                             }
                         }
