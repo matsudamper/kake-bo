@@ -3,25 +3,25 @@ awsSdk = "2.30.20"
 nimbusJoseJwt = "10.10"
 java = "25"
 javaToolchain = "25"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 apollo = "5.2.0"
 apolloNormalizedCache = "1.0.9"
 ktor = "3.6.1"
 activity = "1.13.0"
 appcompat = "1.8.0"
-agp = "9.3.0"
+agp = "9.4.0"
 jackson = "2.23.0"
 compose = "1.12.2"
-androidxComposeRuntime = "1.12.1"
+androidxComposeRuntime = "1.13.1"
 protoBuf = "4.36.2"
-lifecycle = "2.11.0"
+lifecycle = "2.11.1"
 jooq = "3.21.9"
-nav3 = "1.2.1"
+nav3 = "1.2.2"
 jetbrainsNav3 = "1.2.0"
 coil3 = "3.6.3"
 zoomable = "2.16.0"
 okhttp = "5.5.1"
-graalvmNative = "1.1.19"
+graalvmNative = "1.1.20"
 opentelemetry = "1.68.0"
 opentelemetryInstrumentation = "2.29.0-alpha"
 paparazzi = "2.0.0-alpha05.1"
@@ -32,7 +32,7 @@ sqlite = "2.7.1"
 workmanager = "2.12.0"
 timber = "5.0.1"
 ksp = "2.3.14"
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 
 [plugins]
 apollo = { id = "com.apollographql.apollo", version.ref = "apollo" }
@@ -44,7 +44,7 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.require = "14.2.0" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.require = "15.0.1" }
 kotest = { id = "io.kotest", version.require = "6.2.7" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 kobylynskyi-graphqlCodegen = { id = "net.matsudamper.graphql.codegen", version.require = "5.10.5" }
@@ -53,7 +53,7 @@ protobuf = { id = "com.google.protobuf", version.require = "0.10.1" }
 paparazzi = { id = "app.cash.paparazzi", version.ref = "paparazzi" }
 graalvmNative = { id = "org.graalvm.buildtools.native", version.ref = "graalvmNative" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
-buildkonfig = { id = "com.codingfeline.buildkonfig", version.require = "0.23.0" }
+buildkonfig = { id = "com.codingfeline.buildkonfig", version.require = "0.24.1" }
 
 [libraries]
 awsS3 = { module = "software.amazon.awssdk:s3", version.ref = "awsSdk" }
@@ -138,7 +138,7 @@ opentelemetryRuntimeTelemetry = { module = "io.opentelemetry.instrumentation:ope
 # Android
 androidActivityActivityCompose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidAppCompatAppCompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
-androidxCoreKtx = { module = "androidx.core:core-ktx", version.require = "1.19.1" }
+androidxCoreKtx = { module = "androidx.core:core-ktx", version.require = "1.20.0" }
 androidxLifecycleViewModelKtx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 androidxLifecycleViewModelCompose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidxLifecycleRuntimeCompose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
