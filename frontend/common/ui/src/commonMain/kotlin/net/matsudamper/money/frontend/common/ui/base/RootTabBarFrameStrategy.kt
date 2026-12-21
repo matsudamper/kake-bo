@@ -68,11 +68,12 @@ private val LocalTabBarAreaPadding: ProvidableCompositionLocal<PaddingValues> =
  * タブの切り替えではバーを動かさず、タブ以外の画面との行き来ではバックジェスチャーの進捗に合わせてバーを出し入れする。
  */
 @Stable
-public class RootTabBarNavigationStrategy(
+public class RootTabBarFrameStrategy(
     private val navController: ScreenNavController,
-) {
+) : NavFrameStrategy {
     private val scrollToTopHandlers = mutableMapOf<String, ScrollToTopHandler>()
 
+    /** タブ画面ごとのスクロールTOPの受け口と、バーの下に潜らないための余白を付ける。NavHost に一緒に渡す */
     public val entryDecorator: EntryDecorator = EntryDecorator { structure, content ->
         if (structure is ScreenStructure.Root) {
             val scrollToTopHandler = remember { ScrollToTopHandler() }
@@ -99,7 +100,8 @@ public class RootTabBarNavigationStrategy(
         }
     }
 
-    public val frameStrategy: NavFrameStrategy = NavFrameStrategy { state, content ->
+    @Composable
+    override fun Frame(state: NavFrameState, content: @Composable () -> Unit) {
         val currentScreen = state.currentScreen
         val currentTab = (currentScreen as? ScreenStructure.Root)?.toRootScreenTab()
         val backGesture = state.backGesture
