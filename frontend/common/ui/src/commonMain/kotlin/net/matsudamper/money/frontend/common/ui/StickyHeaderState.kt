@@ -3,11 +3,14 @@ package net.matsudamper.money.frontend.common.ui
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +71,23 @@ public class StickyHeaderState(
     private fun scrollList(list: ScrollableState?, delta: Float): Float {
         if (list == null || delta == 0f) return 0f
         return -list.dispatchRawDelta(-delta)
+    }
+}
+
+@Composable
+public fun rememberSaveableStickyHeaderState(enterAlways: Boolean): StickyHeaderState {
+    return rememberSaveable(
+        enterAlways,
+        saver = Saver(
+            save = { state -> state.scrolled },
+            restore = { scrolled ->
+                StickyHeaderState(enterAlways = enterAlways).also { state ->
+                    state.scrolled = scrolled
+                }
+            },
+        ),
+    ) {
+        StickyHeaderState(enterAlways = enterAlways)
     }
 }
 
@@ -174,7 +194,7 @@ internal class StickyHeaderModifierNode(
     ): MeasureResult {
         val placeable = measurable.measure(constraints)
         updateHeight(placeable.height)
-        val containerHeight = (placeable.height + scrolled).roundToInt()
+        val containerHeight = (placeable.height + scrolled).roundToInt().coerceAtLeast(0)
         return layout(
             width = placeable.width,
             height = containerHeight,
