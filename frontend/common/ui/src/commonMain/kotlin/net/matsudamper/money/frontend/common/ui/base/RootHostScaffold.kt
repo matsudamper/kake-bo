@@ -231,12 +231,12 @@ private fun RootHostScaffoldLayout(
             if (fraction > 0f) {
                 navigationPlaceables.forEach { placeable ->
                     if (isLargeScreen) {
-                        placeable.place(
+                        placeable.placeRelative(
                             x = -(placeable.width * (1f - fraction)).roundToInt(),
                             y = 0,
                         )
                     } else {
-                        placeable.place(
+                        placeable.placeRelative(
                             x = 0,
                             y = constraints.maxHeight - (placeable.height * fraction).roundToInt(),
                         )
