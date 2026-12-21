@@ -1,6 +1,8 @@
 package net.matsudamper.money.frontend.common.ui
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +30,15 @@ public class StickyHeaderState(
 ) {
     internal var headerHeight by mutableStateOf(0)
     internal var scrolled by mutableStateOf(0f)
+
+    internal val headerScrollableState: ScrollableState = ScrollableState { delta ->
+        val newScrolled = (scrolled + delta)
+            .coerceAtLeast(-headerHeight.toFloat())
+            .coerceAtMost(0f)
+        val consume = newScrolled - scrolled
+        scrolled = newScrolled
+        consume
+    }
 }
 
 private class NestedScrollConnectionImpl(
@@ -65,7 +76,10 @@ private class NestedScrollConnectionImpl(
 }
 
 public fun Modifier.stickyHeader(state: StickyHeaderState): Modifier {
-    return this then StickyHeaderModifierNodeElement(
+    return this.scrollable(
+        state = state.headerScrollableState,
+        orientation = Orientation.Vertical,
+    ) then StickyHeaderModifierNodeElement(
         scrolled = state.scrolled,
         updateHeight = { height ->
             state.headerHeight = height
