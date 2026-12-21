@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import net.matsudamper.money.frontend.common.base.nav.EntryDecorator
@@ -45,6 +46,7 @@ import net.matsudamper.money.frontend.common.base.nav.user.IScreenStructure
 import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructure
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
+import net.matsudamper.money.frontend.common.ui.AppRoot
 import net.matsudamper.money.frontend.common.ui.LocalCustomColors
 import net.matsudamper.money.frontend.common.ui.LocalIsLargeScreen
 import net.matsudamper.money.frontend.common.ui.generated.resources.Res
@@ -396,4 +398,48 @@ private fun RootTabBarScaffold(
             }
         },
     )
+}
+
+@Preview
+@Composable
+private fun RootTabBarScaffoldBottomBarPreview() {
+    AppRoot(isDarkTheme = true) {
+        CompositionLocalProvider(LocalIsLargeScreen provides false) {
+            RootTabBarScaffoldPreviewContent()
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun RootTabBarScaffoldNavigationRailPreview() {
+    AppRoot(isDarkTheme = true) {
+        CompositionLocalProvider(LocalIsLargeScreen provides true) {
+            RootTabBarScaffoldPreviewContent()
+        }
+    }
+}
+
+@Composable
+private fun RootTabBarScaffoldPreviewContent() {
+    RootTabBarScaffold(
+        selectedTab = RootScreenTab.List,
+        onClickTab = {},
+        tabBarVisibleFraction = { 1f },
+        windowInsets = PaddingValues(0.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) { rootScreenPadding, tabBarAreaPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(tabBarAreaPadding)
+                .padding(rootScreenPadding)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Text(
+                modifier = Modifier.padding(16.dp),
+                text = "タブ画面",
+            )
+        }
+    }
 }
