@@ -25,8 +25,8 @@ import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructu
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 
-private val LocalNavigationBarArea: ProvidableCompositionLocal<NavigationBarArea> =
-    staticCompositionLocalOf { NavigationBarArea() }
+private val LocalNavigationBarAreaState: ProvidableCompositionLocal<NavigationBarAreaState> =
+    staticCompositionLocalOf { NavigationBarAreaState() }
 
 @Stable
 public class RootNavigationBarFrameStrategy(
@@ -50,7 +50,7 @@ public class RootNavigationBarFrameStrategy(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .navigationBarAreaPadding(LocalNavigationBarArea.current),
+                        .navigationBarAreaPadding(LocalNavigationBarAreaState.current),
                 ) {
                     content()
                 }
@@ -78,7 +78,7 @@ public class RootNavigationBarFrameStrategy(
             backGesture = backGesture,
             backDestinationHasNavigationBar = backDestinationTab != null,
         )
-        val navigationBarArea = remember { NavigationBarArea() }
+        val navigationBarAreaState = remember { NavigationBarAreaState() }
         RootHostScaffoldContent(
             selectedTab = currentTab ?: backDestinationTab ?: lastSelectedTab.value,
             onClickTab = { clickedTab ->
@@ -92,14 +92,14 @@ public class RootNavigationBarFrameStrategy(
                     navController.navigate(clickedTab.toHomeScreenStructure())
                 }
             },
-            navigationBarArea = navigationBarArea,
+            navigationBarAreaState = navigationBarAreaState,
             navigationBarVisibleFraction = { navigationBarVisibleFraction.value },
             windowInsets = WindowInsets.safeDrawing.asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
         ) { rootScreenPadding ->
             CompositionLocalProvider(
                 LocalRootScaffoldPadding provides rootScreenPadding,
-                LocalNavigationBarArea provides navigationBarArea,
+                LocalNavigationBarAreaState provides navigationBarAreaState,
             ) {
                 content()
             }
