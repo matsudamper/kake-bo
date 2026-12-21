@@ -123,7 +123,7 @@ internal class StickyHeaderModifierNode(
     ): MeasureResult {
         val placeable = measurable.measure(constraints)
         updateHeight(placeable.height)
-        val containerHeight = (placeable.height + scrolled).roundToInt()
+        val containerHeight = (placeable.height + scrolled).roundToInt().coerceAtLeast(0)
         return layout(
             width = placeable.width,
             height = containerHeight,
