@@ -13,7 +13,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
+import androidx.navigation3.scene.NavigationBackHandler
+import androidx.navigation3.scene.SinglePaneSceneStrategy
+import androidx.navigation3.scene.rememberNavigationEventState
+import androidx.navigation3.scene.rememberSceneState
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEventTransitionState
 import net.matsudamper.money.frontend.common.base.ImmutableList
 import net.matsudamper.money.frontend.common.base.Logger
 import net.matsudamper.money.frontend.common.base.lib.rememberSaveableStateHolder
@@ -32,6 +38,7 @@ public fun NavHost(
     navController: ScreenNavController,
     entryProvider: (IScreenStructure) -> NavEntry<IScreenStructure>,
     entryDecorators: ImmutableList<EntryDecorator>,
+    frameStrategy: NavFrameStrategy,
     onBack: () -> Unit = {
         if (navController.canGoBack) {
             navController.back()
@@ -50,7 +57,7 @@ public fun NavHost(
         savedStateHolder = holder,
         scopedObjectStoreOwner = scopedObjectStoreOwner,
     )
-    NavDisplay(
+    val decoratedEntries = rememberDecoratedNavEntries(
         backStack = backStack,
         entryProvider = entryProvider,
         entryDecorators = entryDecorators.map { decorator ->
@@ -96,24 +103,56 @@ public fun NavHost(
                 )
             },
         ),
-        onBack = onBack,
-        predictivePopTransitionSpec = {
-            ContentTransform(
-                targetContentEnter = fadeIn(
-                    animationSpec = spring(
-                        dampingRatio = 1.0f,
-                        stiffness = 1600.0f,
-                    ),
-                ),
-                initialContentExit = fadeOut(
-                    animationSpec = spring(
-                        dampingRatio = 1.0f,
-                        stiffness = 1600.0f,
-                    ),
-                ),
-            )
-        },
     )
+    val sceneState = rememberSceneState(
+        entries = decoratedEntries,
+        sceneStrategies = listOf(SinglePaneSceneStrategy()),
+        onBack = onBack,
+    )
+    val navigationEventState = rememberNavigationEventState(sceneState)
+    NavigationBackHandler(
+        sceneState = sceneState,
+        state = navigationEventState,
+        onBackCompleted = onBack,
+    )
+    val backGesture = navigationEventState.transitionState
+    val backDestinationScreen = backStack.getOrNull(backStack.lastIndex - 1)
+    val frameState = if (backGesture is NavigationEventTransitionState.InProgress && backDestinationScreen != null) {
+        NavFrameState(
+            currentScreen = backStack.last(),
+            backGesture = NavFrameState.BackGesture(
+                destinationScreen = backDestinationScreen,
+                progress = backGesture.latestEvent.progress,
+            ),
+        )
+    } else {
+        NavFrameState(
+            currentScreen = backStack.last(),
+            backGesture = null,
+        )
+    }
+    frameStrategy.Frame(frameState) {
+        NavDisplay(
+            sceneState = sceneState,
+            navigationEventState = navigationEventState,
+            predictivePopTransitionSpec = {
+                ContentTransform(
+                    targetContentEnter = fadeIn(
+                        animationSpec = spring(
+                            dampingRatio = 1.0f,
+                            stiffness = 1600.0f,
+                        ),
+                    ),
+                    initialContentExit = fadeOut(
+                        animationSpec = spring(
+                            dampingRatio = 1.0f,
+                            stiffness = 1600.0f,
+                        ),
+                    ),
+                )
+            },
+        )
+    }
 }
 
 public data class ContentKeyWrapper(
