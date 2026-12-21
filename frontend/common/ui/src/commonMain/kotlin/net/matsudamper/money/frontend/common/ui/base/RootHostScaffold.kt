@@ -63,7 +63,7 @@ public val LocalRootScaffoldPadding: ProvidableCompositionLocal<PaddingValues> =
  * タブの切り替えではバーを動かさず、タブ以外の画面との行き来ではバックジェスチャーの進捗に合わせてバーを出し入れする。
  */
 @Stable
-public class RootHostScaffold(
+public class RootTabBarNavigationStrategy(
     private val navController: ScreenNavController,
 ) {
     private val scrollToTopHandlers = mutableMapOf<String, ScrollToTopHandler>()

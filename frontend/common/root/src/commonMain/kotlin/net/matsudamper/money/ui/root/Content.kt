@@ -41,7 +41,7 @@ import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 import net.matsudamper.money.frontend.common.di.LocalKoin
 import net.matsudamper.money.frontend.common.ui.base.KakeboScaffoldListener
 import net.matsudamper.money.frontend.common.ui.base.MySnackBarHost
-import net.matsudamper.money.frontend.common.ui.base.RootHostScaffold
+import net.matsudamper.money.frontend.common.ui.base.RootTabBarNavigationStrategy
 import net.matsudamper.money.frontend.common.ui.screen.status.NotFoundScreen
 import net.matsudamper.money.frontend.common.ui.screen.status.ServerErrorScreen
 import net.matsudamper.money.frontend.common.ui.screen.status.ServerErrorScreenUiState
@@ -255,11 +255,11 @@ public fun Content(
                                 )
                             }
                         }
-                        val rootHostScaffold = remember(navController) {
-                            RootHostScaffold(navController)
+                        val rootTabBarNavigationStrategy = remember(navController) {
+                            RootTabBarNavigationStrategy(navController)
                         }
-                        val scaffoldDecorators = remember(rootHostScaffold) {
-                            immutableListOf(rootHostScaffold.entryDecorator)
+                        val scaffoldDecorators = remember(rootTabBarNavigationStrategy) {
+                            immutableListOf(rootTabBarNavigationStrategy.entryDecorator)
                         }
                         NavHost(
                             navController = navController,
@@ -269,7 +269,7 @@ public fun Content(
                                 }
                             },
                             entryDecorators = scaffoldDecorators,
-                            frameStrategy = rootHostScaffold.frameStrategy,
+                            frameStrategy = rootTabBarNavigationStrategy.frameStrategy,
                             entryProvider = entryProvider(
                                 fallback = { unknownScreen ->
                                     when (unknownScreen) {
