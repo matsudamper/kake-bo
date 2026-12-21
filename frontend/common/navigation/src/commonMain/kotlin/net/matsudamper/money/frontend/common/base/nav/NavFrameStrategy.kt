@@ -21,7 +21,6 @@ public data class NavFrameState(
     @Immutable
     public data class BackGesture(
         val destinationScreen: IScreenStructure,
-        /** 0 から 1。1 で戻り先の画面に切り替わる */
         val progress: Float,
     )
 }

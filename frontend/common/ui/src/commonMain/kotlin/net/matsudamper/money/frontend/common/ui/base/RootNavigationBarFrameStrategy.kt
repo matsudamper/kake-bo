@@ -28,21 +28,15 @@ import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructu
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 
-/** NavigationBarはタブ画面に重ねて描くので、NavigationBarの下に画面が潜らないようにタブ画面の外側で空ける領域 */
 private val LocalNavigationBarAreaPadding: ProvidableCompositionLocal<PaddingValues> =
     staticCompositionLocalOf { PaddingValues(0.dp) }
 
-/**
- * BottomBar と NavigationRail を画面の遷移アニメーションの外に置く。
- * タブの切り替えではNavigationBarを動かさず、タブ以外の画面との行き来ではバックジェスチャーの進捗に合わせてNavigationBarを出し入れする。
- */
 @Stable
 public class RootNavigationBarFrameStrategy(
     private val navController: ScreenNavController,
 ) : NavFrameStrategy {
     private val scrollToTopHandlers = mutableMapOf<String, ScrollToTopHandler>()
 
-    /** タブ画面ごとのスクロールTOPの受け口と、NavigationBarの下に潜らないための余白を付ける。NavHost に一緒に渡す */
     public val entryDecorator: EntryDecorator = EntryDecorator { structure, content ->
         if (structure is ScreenStructure.Root) {
             val scrollToTopHandler = remember { ScrollToTopHandler() }

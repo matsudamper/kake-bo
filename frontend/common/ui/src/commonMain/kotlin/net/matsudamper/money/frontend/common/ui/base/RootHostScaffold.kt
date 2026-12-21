@@ -49,9 +49,6 @@ private enum class RootHostScaffoldSlot {
     Content,
 }
 
-/**
- * [navigationBarVisibleFraction] は配置時にだけ読むので、NavigationBarの出し入れで再コンポーズも再計測も起きない
- */
 @Composable
 private fun RootHostScaffoldLayout(
     isLargeScreen: Boolean,
