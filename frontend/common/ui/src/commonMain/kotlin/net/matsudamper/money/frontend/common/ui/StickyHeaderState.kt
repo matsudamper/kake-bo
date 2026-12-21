@@ -1,7 +1,10 @@
 package net.matsudamper.money.frontend.common.ui
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +34,44 @@ public class StickyHeaderState(
 ) {
     internal var headerHeight by mutableStateOf(0)
     internal var scrolled by mutableStateOf(0f)
+
+    /** 表示の切り替え中は前後の一覧が一時的に両方登録されるため、最後に登録されたものを使う */
+    private var attachedLists: List<ScrollableState> by mutableStateOf(listOf())
+
+    internal val headerScrollableState: ScrollableState = ScrollableState { delta ->
+        val list = attachedLists.lastOrNull()
+        val isExpanding = delta > 0
+        if (isExpanding && !enterAlways) {
+            val listConsumed = scrollList(list, delta)
+            listConsumed + scrollHeader(delta - listConsumed)
+        } else {
+            val headerConsumed = scrollHeader(delta)
+            headerConsumed + scrollList(list, delta - headerConsumed)
+        }
+    }
+
+    internal fun attachList(list: ScrollableState) {
+        attachedLists = attachedLists + list
+    }
+
+    internal fun detachList(list: ScrollableState) {
+        attachedLists = attachedLists - list
+    }
+
+    private fun scrollHeader(delta: Float): Float {
+        val newScrolled = (scrolled + delta)
+            .coerceAtLeast(-headerHeight.toFloat())
+            .coerceAtMost(0f)
+        val consume = newScrolled - scrolled
+        scrolled = newScrolled
+        return consume
+    }
+
+    /** ヘッダー側は指の移動方向、一覧側は内容の進む方向が正なので符号を反転して渡す */
+    private fun scrollList(list: ScrollableState?, delta: Float): Float {
+        if (list == null || delta == 0f) return 0f
+        return -list.dispatchRawDelta(-delta)
+    }
 }
 
 @Composable
@@ -85,7 +126,10 @@ private class NestedScrollConnectionImpl(
 }
 
 public fun Modifier.stickyHeader(state: StickyHeaderState): Modifier {
-    return this then StickyHeaderModifierNodeElement(
+    return this.scrollable(
+        state = state.headerScrollableState,
+        orientation = Orientation.Vertical,
+    ) then StickyHeaderModifierNodeElement(
         scrolled = state.scrolled,
         updateHeight = { height ->
             state.headerHeight = height
@@ -96,8 +140,15 @@ public fun Modifier.stickyHeader(state: StickyHeaderState): Modifier {
 public fun Modifier.stickyHeaderScrollable(
     listState: ScrollableState,
     state: StickyHeaderState,
+    receivesHeaderScroll: Boolean,
 ): Modifier {
     return this.composed {
+        DisposableEffect(listState, state, receivesHeaderScroll) {
+            if (receivesHeaderScroll) {
+                state.attachList(listState)
+            }
+            onDispose { state.detachList(listState) }
+        }
         nestedScroll(
             remember(listState, state) {
                 NestedScrollConnectionImpl(
