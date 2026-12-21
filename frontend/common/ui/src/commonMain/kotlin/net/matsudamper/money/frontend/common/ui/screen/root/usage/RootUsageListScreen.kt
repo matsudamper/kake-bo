@@ -171,6 +171,7 @@ private fun LoadedContent(
         modifier = modifier.stickyHeaderScrollable(
             state = stickyHeaderState,
             listState = lazyListState,
+            receivesHeaderScroll = true,
         ),
         state = lazyListState,
         contentPadding = PaddingValues(

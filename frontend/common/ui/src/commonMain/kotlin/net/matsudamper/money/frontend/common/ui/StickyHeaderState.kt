@@ -32,7 +32,7 @@ public class StickyHeaderState(
     internal var headerHeight by mutableStateOf(0)
     internal var scrolled by mutableStateOf(0f)
 
-    /** HorizontalPager の切り替え中は複数の一覧が同時に存在するため、最後に表示されたものを使う */
+    /** 表示の切り替え中は前後の一覧が一時的に両方登録されるため、最後に登録されたものを使う */
     private var attachedLists: List<ScrollableState> by mutableStateOf(listOf())
 
     internal val headerScrollableState: ScrollableState = ScrollableState { delta ->
@@ -120,10 +120,13 @@ public fun Modifier.stickyHeader(state: StickyHeaderState): Modifier {
 public fun Modifier.stickyHeaderScrollable(
     listState: ScrollableState,
     state: StickyHeaderState,
+    receivesHeaderScroll: Boolean,
 ): Modifier {
     return this.composed {
-        DisposableEffect(listState, state) {
-            state.attachList(listState)
+        DisposableEffect(listState, state, receivesHeaderScroll) {
+            if (receivesHeaderScroll) {
+                state.attachList(listState)
+            }
             onDispose { state.detachList(listState) }
         }
         nestedScroll(
