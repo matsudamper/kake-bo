@@ -637,14 +637,16 @@ private fun ListPreview() {
             override fun onClickTitle() {}
         },
     )
+    val stickyHeaderState = remember { StickyHeaderState(enterAlways = false) }
     AppRoot(isDarkTheme = true) {
         RootUsageHostScreen(
             uiState = hostScreenUiState,
             windowInsets = PaddingValues(),
-            stickyHeaderState = StickyHeaderState(enterAlways = false),
+            stickyHeaderState = stickyHeaderState,
         ) {
             RootUsageListScreen(
                 modifier = Modifier.fillMaxSize(),
+                stickyHeaderState = stickyHeaderState,
                 uiState = RootUsageListScreenUiState(
                     event = object : RootUsageListScreenUiState.Event {
                         override suspend fun onViewInitialized() {}

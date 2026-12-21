@@ -301,6 +301,7 @@ internal fun RootNavContent(
                                 RootUsageListScreen(
                                     modifier = Modifier.fillMaxSize(),
                                     uiState = uiState,
+                                    stickyHeaderState = stickyHeaderState,
                                 )
                             }
                         }
