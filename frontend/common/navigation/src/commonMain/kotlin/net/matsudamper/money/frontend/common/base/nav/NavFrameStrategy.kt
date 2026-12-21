@@ -5,8 +5,7 @@ import androidx.compose.runtime.Immutable
 import net.matsudamper.money.frontend.common.base.nav.user.IScreenStructure
 
 /**
- * BottomBar や NavigationRail のように、画面の遷移アニメーションに巻き込みたくない UI を [content] の外側に置く。
- * [content] には画面を切り替える NavDisplay が渡される。
+ * contentを必要に応じてBottomBar、NavigationRailと共にレイアウトする
  */
 @Immutable
 public fun interface NavFrameStrategy {
