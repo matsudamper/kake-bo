@@ -9,9 +9,6 @@ import net.matsudamper.money.frontend.common.base.nav.user.IScreenStructure
  */
 @Immutable
 public fun interface NavFrameStrategy {
-    /**
-     * @param content 画面
-     */
     @Composable
     public fun Frame(state: NavFrameState, content: @Composable () -> Unit)
 }
