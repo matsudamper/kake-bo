@@ -2,7 +2,7 @@ package net.matsudamper.money.frontend.common.ui.base
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,11 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import net.matsudamper.money.frontend.common.base.nav.EntryDecorator
 import net.matsudamper.money.frontend.common.base.nav.NavFrameState
@@ -25,14 +23,14 @@ import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructu
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 
-private val LocalNavigationBarAreaState: ProvidableCompositionLocal<NavigationBarAreaState> =
-    staticCompositionLocalOf { NavigationBarAreaState() }
-
 @Stable
 public class RootNavigationBarFrameStrategy(
     private val navController: ScreenNavController,
 ) : NavFrameStrategy {
     private val scrollToTopHandlers = mutableMapOf<String, ScrollToTopHandler>()
+    private val rootScaffoldPaddingState = RootScaffoldPaddingState()
+
+    public val rootScreenPadding: PaddingValues = rootScaffoldPaddingState
 
     public val entryDecorator: EntryDecorator = EntryDecorator { structure, content ->
         if (structure is ScreenStructure.Root) {
@@ -47,13 +45,7 @@ public class RootNavigationBarFrameStrategy(
                 }
             }
             CompositionLocalProvider(LocalScrollToTopHandler provides scrollToTopHandler) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .navigationBarAreaPadding(LocalNavigationBarAreaState.current),
-                ) {
-                    content()
-                }
+                content()
             }
         } else {
             content()
@@ -78,7 +70,6 @@ public class RootNavigationBarFrameStrategy(
             backGesture = backGesture,
             backDestinationHasNavigationBar = backDestinationTab != null,
         )
-        val navigationBarAreaState = remember { NavigationBarAreaState() }
         RootHostScaffoldContent(
             selectedTab = currentTab ?: backDestinationTab ?: lastSelectedTab.value,
             onClickTab = { clickedTab ->
@@ -92,17 +83,12 @@ public class RootNavigationBarFrameStrategy(
                     navController.navigate(clickedTab.toHomeScreenStructure())
                 }
             },
-            navigationBarAreaState = navigationBarAreaState,
+            rootScaffoldPaddingState = rootScaffoldPaddingState,
             navigationBarVisibleFraction = { navigationBarVisibleFraction.value },
             windowInsets = WindowInsets.safeDrawing.asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
-        ) { rootScreenPadding ->
-            CompositionLocalProvider(
-                LocalRootScaffoldPadding provides rootScreenPadding,
-                LocalNavigationBarAreaState provides navigationBarAreaState,
-            ) {
-                content()
-            }
+        ) {
+            content()
         }
     }
 }

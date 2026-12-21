@@ -21,21 +21,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.constrainHeight
-import androidx.compose.ui.unit.constrainWidth
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.offset
 import kotlin.math.roundToInt
 import net.matsudamper.money.frontend.common.ui.AppRoot
 import net.matsudamper.money.frontend.common.ui.LocalCustomColors
@@ -49,40 +46,42 @@ import net.matsudamper.money.frontend.common.ui.lib.asWindowInsets
 import net.matsudamper.money.frontend.common.ui.rememberCustomFontFamily
 import org.jetbrains.compose.resources.painterResource
 
-public val LocalRootScaffoldPadding: ProvidableCompositionLocal<PaddingValues> =
-    staticCompositionLocalOf { PaddingValues(0.dp) }
-
 @Stable
-internal class NavigationBarAreaState {
-    var startPx: Int by mutableIntStateOf(0)
-        private set
-    var bottomPx: Int by mutableIntStateOf(0)
-        private set
+internal class RootScaffoldPaddingState : PaddingValues {
+    private var windowInsets: PaddingValues by mutableStateOf(PaddingValues(0.dp))
+    private var navigationBarStart: Dp by mutableStateOf(0.dp)
+    private var navigationBarBottom: Dp by mutableStateOf(0.dp)
 
-    fun update(startPx: Int, bottomPx: Int) {
-        this.startPx = startPx
-        this.bottomPx = bottomPx
+    fun update(
+        windowInsets: PaddingValues,
+        navigationBarStart: Dp,
+        navigationBarBottom: Dp,
+    ) {
+        this.windowInsets = windowInsets
+        this.navigationBarStart = navigationBarStart
+        this.navigationBarBottom = navigationBarBottom
     }
-}
 
-internal fun Modifier.navigationBarAreaPadding(navigationBarAreaState: NavigationBarAreaState): Modifier {
-    return layout { measurable, constraints ->
-        val start = navigationBarAreaState.startPx
-        val bottom = navigationBarAreaState.bottomPx
-        val placeable = measurable.measure(constraints.offset(horizontal = -start, vertical = -bottom))
-        layout(
-            width = constraints.constrainWidth(placeable.width + start),
-            height = constraints.constrainHeight(placeable.height + bottom),
-        ) {
-            placeable.placeRelative(start, 0)
-        }
+    override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp {
+        val navigationBarLeft = if (layoutDirection == LayoutDirection.Ltr) navigationBarStart else 0.dp
+        return windowInsets.calculateLeftPadding(layoutDirection) + navigationBarLeft
     }
+
+    override fun calculateTopPadding(): Dp = windowInsets.calculateTopPadding()
+
+    override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp {
+        val navigationBarRight = if (layoutDirection == LayoutDirection.Rtl) navigationBarStart else 0.dp
+        return windowInsets.calculateRightPadding(layoutDirection) + navigationBarRight
+    }
+
+    override fun calculateBottomPadding(): Dp = windowInsets.calculateBottomPadding() + navigationBarBottom
 }
 
 @Composable
 private fun RootHostScaffoldLayout(
     isLargeScreen: Boolean,
-    navigationBarAreaState: NavigationBarAreaState,
+    windowInsets: PaddingValues,
+    rootScaffoldPaddingState: RootScaffoldPaddingState,
     navigationBarVisibleFraction: () -> Float,
     navigationBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -96,11 +95,11 @@ private fun RootHostScaffoldLayout(
             .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
         val navigationBarWidth = navigationBarPlaceables.maxOfOrNull { it.width } ?: 0
         val navigationBarHeight = navigationBarPlaceables.maxOfOrNull { it.height } ?: 0
-        if (isLargeScreen) {
-            navigationBarAreaState.update(startPx = navigationBarWidth, bottomPx = 0)
-        } else {
-            navigationBarAreaState.update(startPx = 0, bottomPx = navigationBarHeight)
-        }
+        rootScaffoldPaddingState.update(
+            windowInsets = windowInsets,
+            navigationBarStart = if (isLargeScreen) navigationBarWidth.toDp() else 0.dp,
+            navigationBarBottom = if (isLargeScreen) 0.dp else navigationBarHeight.toDp(),
+        )
         val contentPlaceables = contentMeasurables.map { it.measure(constraints) }
         layout(constraints.maxWidth, constraints.maxHeight) {
             contentPlaceables.forEach { it.place(0, 0) }
@@ -128,30 +127,27 @@ private fun RootHostScaffoldLayout(
 internal fun RootHostScaffoldContent(
     selectedTab: RootScreenTab,
     onClickTab: (RootScreenTab) -> Unit,
-    navigationBarAreaState: NavigationBarAreaState,
+    rootScaffoldPaddingState: RootScaffoldPaddingState,
     navigationBarVisibleFraction: () -> Float,
     windowInsets: PaddingValues,
     modifier: Modifier = Modifier,
-    content: @Composable (PaddingValues) -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val isLargeScreen = LocalIsLargeScreen.current
+    val contentSides = if (isLargeScreen) {
+        WindowInsetsSides.Top + WindowInsetsSides.End
+    } else {
+        WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+    }
     RootHostScaffoldLayout(
         isLargeScreen = isLargeScreen,
-        navigationBarAreaState = navigationBarAreaState,
+        windowInsets = windowInsets.asWindowInsets()
+            .only(contentSides)
+            .asPaddingValues(),
+        rootScaffoldPaddingState = rootScaffoldPaddingState,
         navigationBarVisibleFraction = navigationBarVisibleFraction,
         modifier = modifier,
-        content = {
-            val contentSides = if (isLargeScreen) {
-                WindowInsetsSides.Top + WindowInsetsSides.End
-            } else {
-                WindowInsetsSides.Top + WindowInsetsSides.Horizontal
-            }
-            content(
-                windowInsets.asWindowInsets()
-                    .only(contentSides)
-                    .asPaddingValues(),
-            )
-        },
+        content = content,
         navigationBar = {
             if (isLargeScreen) {
                 Row(
@@ -307,20 +303,19 @@ private fun RootHostScaffoldNavigationRailPreview() {
 
 @Composable
 private fun RootHostScaffoldPreviewContent() {
-    val navigationBarAreaState = remember { NavigationBarAreaState() }
+    val rootScaffoldPaddingState = remember { RootScaffoldPaddingState() }
     RootHostScaffoldContent(
         selectedTab = RootScreenTab.List,
         onClickTab = {},
-        navigationBarAreaState = navigationBarAreaState,
+        rootScaffoldPaddingState = rootScaffoldPaddingState,
         navigationBarVisibleFraction = { 1f },
         windowInsets = PaddingValues(0.dp),
         modifier = Modifier.fillMaxSize(),
-    ) { rootScreenPadding ->
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .navigationBarAreaPadding(navigationBarAreaState)
-                .padding(rootScreenPadding)
+                .padding(rootScaffoldPaddingState)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             Text(

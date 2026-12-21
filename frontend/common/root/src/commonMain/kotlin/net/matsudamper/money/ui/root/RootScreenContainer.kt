@@ -1,5 +1,6 @@
 package net.matsudamper.money.ui.root
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -9,7 +10,6 @@ import net.matsudamper.money.frontend.common.base.lifecycle.LocalScopedObjectSto
 import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructure
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
-import net.matsudamper.money.frontend.common.ui.base.LocalRootScaffoldPadding
 import net.matsudamper.money.frontend.common.viewmodel.lib.EventSender
 import net.matsudamper.money.frontend.common.viewmodel.root.GlobalEvent
 import net.matsudamper.money.frontend.common.viewmodel.root.SettingViewModel
@@ -29,8 +29,8 @@ internal fun RootScreenContainer(
     rootCoroutineScope: CoroutineScope,
     globalEventSender: EventSender<GlobalEvent>,
     globalEvent: GlobalEvent,
+    windowInsets: PaddingValues,
 ) {
-    val paddingValues = LocalRootScaffoldPadding.current
     LaunchedEffect(current, settingViewModel) {
         when (current) {
             is RootHomeScreenStructure -> Unit
@@ -52,7 +52,7 @@ internal fun RootScreenContainer(
         viewModelEventHandlers.handleSetting(settingViewModel.backgroundEventHandler)
     }
     RootNavContent(
-        windowInsets = paddingValues,
+        windowInsets = windowInsets,
         navController = navController,
         current = current,
         viewModelEventHandlers = viewModelEventHandlers,

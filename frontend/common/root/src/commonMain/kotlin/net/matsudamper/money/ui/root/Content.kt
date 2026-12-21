@@ -240,6 +240,9 @@ public fun Content(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     key(reloadCounter) {
+                        val rootNavigationBarFrameStrategy = remember(navController) {
+                            RootNavigationBarFrameStrategy(navController)
+                        }
                         val movableRoot = remember {
                             movableContentOf { current: ScreenStructure.Root ->
                                 RootScreenContainer(
@@ -252,11 +255,9 @@ public fun Content(
                                     rootCoroutineScope = rootCoroutineScope,
                                     globalEventSender = globalEventSender,
                                     globalEvent = globalEvent,
+                                    windowInsets = rootNavigationBarFrameStrategy.rootScreenPadding,
                                 )
                             }
-                        }
-                        val rootNavigationBarFrameStrategy = remember(navController) {
-                            RootNavigationBarFrameStrategy(navController)
                         }
                         val entryDecorators = remember(rootNavigationBarFrameStrategy) {
                             immutableListOf(rootNavigationBarFrameStrategy.entryDecorator)
