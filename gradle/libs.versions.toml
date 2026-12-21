@@ -12,7 +12,7 @@ appcompat = "1.8.0"
 agp = "9.3.0"
 jackson = "2.23.0"
 compose = "1.12.2"
-androidxComposeRuntime = "1.13.0"
+androidxComposeRuntime = "1.13.1"
 protoBuf = "4.36.2"
 lifecycle = "2.11.1"
 jooq = "3.21.9"
@@ -44,7 +44,7 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.require = "14.2.0" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.require = "15.0.1" }
 kotest = { id = "io.kotest", version.require = "6.2.7" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 kobylynskyi-graphqlCodegen = { id = "net.matsudamper.graphql.codegen", version.require = "5.10.5" }
@@ -138,7 +138,7 @@ opentelemetryRuntimeTelemetry = { module = "io.opentelemetry.instrumentation:ope
 # Android
 androidActivityActivityCompose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidAppCompatAppCompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
-androidxCoreKtx = { module = "androidx.core:core-ktx", version.require = "1.19.1" }
+androidxCoreKtx = { module = "androidx.core:core-ktx", version.require = "1.20.0" }
 androidxLifecycleViewModelKtx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 androidxLifecycleViewModelCompose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidxLifecycleRuntimeCompose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
