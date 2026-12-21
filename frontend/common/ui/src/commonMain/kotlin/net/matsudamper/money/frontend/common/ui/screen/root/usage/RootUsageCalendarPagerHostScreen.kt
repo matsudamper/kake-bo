@@ -80,6 +80,7 @@ public fun RootUsageCalendarPagerHostScreen(
                 modifier = Modifier.fillMaxSize(),
                 uiState = uiStateProvider(item.navigation),
                 stickyHeaderState = stickyHeaderState,
+                isCurrentPage = index == state.currentPage,
             )
         }
     }
