@@ -94,8 +94,6 @@ internal fun RootNavContent(
     )
     val koin = LocalKoin.current
     val usageHost = rememberSaveableStateHolder(SavedStateHolderKey.UsageHost)
-    // movableContentOf のインスタンスの hashCode が rememberSaveable のキーに含まれるため、
-    // タブ切り替えで作り直されると中のスクロール位置が復元されなくなる。タブの分岐の外で保持する
     val usageRootScreen = remember {
         movableContentOf { stickyHeaderState: StickyHeaderState, rootUiState: RootUsageHostScreenUiState, content: @Composable () -> Unit ->
             RootUsageHostScreen(
