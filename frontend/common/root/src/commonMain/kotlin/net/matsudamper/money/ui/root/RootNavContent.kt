@@ -22,6 +22,7 @@ import net.matsudamper.money.frontend.common.base.notification.NotificationUsage
 import net.matsudamper.money.frontend.common.di.LocalKoin
 import net.matsudamper.money.frontend.common.ui.StickyHeaderState
 import net.matsudamper.money.frontend.common.ui.base.LocalRootScaffoldPadding
+import net.matsudamper.money.frontend.common.ui.rememberSaveableStickyHeaderState
 import net.matsudamper.money.frontend.common.ui.screen.root.home.RootHomeMonthlyCategoryScreen
 import net.matsudamper.money.frontend.common.ui.screen.root.home.RootHomeMonthlySubCategoryScreen
 import net.matsudamper.money.frontend.common.ui.screen.root.home.RootHomeTabPeriodAllContentUiState
@@ -93,18 +94,13 @@ internal fun RootNavContent(
     )
     val koin = LocalKoin.current
     val usageHost = rememberSaveableStateHolder(SavedStateHolderKey.UsageHost)
-    val usageStickyHeaderState = remember {
-        StickyHeaderState(
-            enterAlways = false,
-        )
-    }
     // movableContentOf のインスタンスの hashCode が rememberSaveable のキーに含まれるため、
     // タブ切り替えで作り直されると中のスクロール位置が復元されなくなる。タブの分岐の外で保持する
     val usageRootScreen = remember {
-        movableContentOf { rootUiState: RootUsageHostScreenUiState, content: @Composable () -> Unit ->
+        movableContentOf { stickyHeaderState: StickyHeaderState, rootUiState: RootUsageHostScreenUiState, content: @Composable () -> Unit ->
             RootUsageHostScreen(
                 modifier = Modifier.fillMaxSize(),
-                stickyHeaderState = usageStickyHeaderState,
+                stickyHeaderState = stickyHeaderState,
                 uiState = rootUiState,
                 windowInsets = LocalRootScaffoldPadding.current,
             ) {
@@ -275,10 +271,14 @@ internal fun RootNavContent(
 
         is ScreenStructure.Root.Usage -> {
             tabHolder.SaveableStateProvider(ScreenStructure.Root.Usage::class.toString()) {
+                val usageStickyHeaderState = rememberSaveableStickyHeaderState(enterAlways = false)
                 when (current) {
                     is ScreenStructure.Root.Usage.Calendar -> {
                         val uiState = usageCalendarHostUiStateProvider(current)
-                        usageRootScreen(uiState.hostScreenUiState.copy(type = RootUsageHostScreenUiState.Type.Calendar)) {
+                        usageRootScreen(
+                            usageStickyHeaderState,
+                            uiState.hostScreenUiState.copy(type = RootUsageHostScreenUiState.Type.Calendar),
+                        ) {
                             RootUsageCalendarPagerHostScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 uiState = uiState,
@@ -294,6 +294,7 @@ internal fun RootNavContent(
                         usageHost.SaveableStateProvider(ScreenStructure.Root.Usage.List::class.toString()) {
                             val uiState = usageListUiStateProvider()
                             usageRootScreen(
+                                usageStickyHeaderState,
                                 uiState.hostScreenUiState.copy(
                                     type = RootUsageHostScreenUiState.Type.List,
                                     header = RootUsageHostScreenUiState.Header.None,

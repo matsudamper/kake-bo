@@ -1,10 +1,13 @@
 package net.matsudamper.money.frontend.common.ui
 
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +31,23 @@ public class StickyHeaderState(
 ) {
     internal var headerHeight by mutableStateOf(0)
     internal var scrolled by mutableStateOf(0f)
+}
+
+@Composable
+public fun rememberSaveableStickyHeaderState(enterAlways: Boolean): StickyHeaderState {
+    return rememberSaveable(
+        enterAlways,
+        saver = Saver(
+            save = { state -> state.scrolled },
+            restore = { scrolled ->
+                StickyHeaderState(enterAlways = enterAlways).also { state ->
+                    state.scrolled = scrolled
+                }
+            },
+        ),
+    ) {
+        StickyHeaderState(enterAlways = enterAlways)
+    }
 }
 
 private class NestedScrollConnectionImpl(
