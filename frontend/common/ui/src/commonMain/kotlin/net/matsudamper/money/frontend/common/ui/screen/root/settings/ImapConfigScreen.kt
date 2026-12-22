@@ -135,17 +135,19 @@ public fun ImapConfigScreen(
             )
         },
         windowInsets = windowInsets,
-        content = {
+        content = { contentPadding ->
             when (val loadingState = uiState.loadingState) {
                 is ImapSettingScreenUiState.LoadingState.Loaded -> {
                     MainContent(
                         modifier = Modifier.fillMaxSize(),
                         uiState = loadingState,
+                        contentPadding = contentPadding,
                     )
                 }
 
                 is ImapSettingScreenUiState.LoadingState.Loading -> {
                     Box(
+                        modifier = Modifier.padding(contentPadding),
                         contentAlignment = Alignment.Center,
                     ) {
                         CircularProgressIndicator()
@@ -160,8 +162,10 @@ public fun ImapConfigScreen(
 private fun MainContent(
     modifier: Modifier = Modifier,
     uiState: ImapSettingScreenUiState.LoadingState.Loaded,
+    contentPadding: PaddingValues,
 ) {
     SettingScaffold(
+        contentPadding = contentPadding,
         modifier = modifier.verticalScroll(rememberScrollState()),
         title = {
             Text(

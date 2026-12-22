@@ -24,8 +24,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -55,6 +55,7 @@ import net.matsudamper.money.frontend.common.base.ImmutableList.Companion.toImmu
 import net.matsudamper.money.frontend.common.ui.AppRoot
 import net.matsudamper.money.frontend.common.ui.LocalIsLargeScreen
 import net.matsudamper.money.frontend.common.ui.StickyHeaderState
+import net.matsudamper.money.frontend.common.ui.base.KakeBoPullToRefreshBox
 import net.matsudamper.money.frontend.common.ui.stickyHeaderScrollable
 
 public data class RootUsageCalendarScreenUiState(
@@ -126,6 +127,8 @@ public fun RootUsageCalendarScreen(
     modifier: Modifier = Modifier,
     uiState: RootUsageCalendarScreenUiState,
     stickyHeaderState: StickyHeaderState,
+    isCurrentPage: Boolean,
+    contentPadding: PaddingValues,
 ) {
     val density = LocalDensity.current
     LaunchedEffect(Unit) {
@@ -134,7 +137,7 @@ public fun RootUsageCalendarScreen(
     val state = rememberPullToRefreshState()
     val coroutineScope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
-    PullToRefreshBox(
+    KakeBoPullToRefreshBox(
         isRefreshing = isRefreshing,
         modifier = modifier,
         state = state,
@@ -157,9 +160,10 @@ public fun RootUsageCalendarScreen(
                         uiState = uiState.loadingState,
                         state = lazyListState,
                         stickyHeaderState = stickyHeaderState,
+                        receivesHeaderScroll = isCurrentPage,
                         contentPadding = PaddingValues(
                             top = 12.dp,
-                            bottom = with(density) { buttonSize.height.toDp() },
+                            bottom = contentPadding.calculateBottomPadding() + with(density) { buttonSize.height.toDp() },
                         ),
                     )
                 }
@@ -167,7 +171,9 @@ public fun RootUsageCalendarScreen(
                 is RootUsageCalendarScreenUiState.LoadingState.Loading -> {
                     LaunchedEffect(Unit) { isRefreshing = false }
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(contentPadding),
                     )
                 }
             }
@@ -181,6 +187,7 @@ private fun LoadedContent(
     uiState: RootUsageCalendarScreenUiState.LoadingState.Loaded,
     state: LazyListState,
     stickyHeaderState: StickyHeaderState,
+    receivesHeaderScroll: Boolean,
     contentPadding: PaddingValues,
 ) {
     val weeks = remember(uiState.calendarCells) {
@@ -190,6 +197,7 @@ private fun LoadedContent(
         modifier = modifier.stickyHeaderScrollable(
             state = stickyHeaderState,
             listState = state,
+            receivesHeaderScroll = receivesHeaderScroll,
         ),
         state = state,
         contentPadding = contentPadding,
@@ -243,6 +251,7 @@ private fun CalendarCell(
     uiState: RootUsageCalendarScreenUiState.CalendarCell.Day,
 ) {
     val horizontalPadding = if (LocalIsLargeScreen.current) 2.dp else 1.dp
+    val todayBackgroundColor = MaterialTheme.colorScheme.primary
     Column(
         modifier = modifier
             .clickable { uiState.event.onClick() }
@@ -255,14 +264,14 @@ private fun CalendarCell(
                 .clip(MaterialTheme.shapes.small)
                 .background(
                     if (uiState.isToday) {
-                        MaterialTheme.colorScheme.secondaryContainer
+                        todayBackgroundColor
                     } else {
                         Color.Transparent
                     },
                 )
                 .padding(2.dp),
             color = if (uiState.isToday) {
-                MaterialTheme.colorScheme.onSecondaryContainer
+                ColorUtil.contrastTextColor(todayBackgroundColor)
             } else {
                 Color.Unspecified
             },
@@ -309,7 +318,18 @@ private fun CalendarCell(
 
 @Composable
 @Preview
-private fun Preview() {
+private fun DarkPreview() {
+    Preview(isDarkTheme = true)
+}
+
+@Composable
+@Preview
+private fun LightPreview() {
+    Preview(isDarkTheme = false)
+}
+
+@Composable
+private fun Preview(isDarkTheme: Boolean) {
     val noOpDayCellEvent = object : RootUsageCalendarScreenUiState.DayCellEvent {
         override fun onClick() {}
     }
@@ -362,22 +382,26 @@ private fun Preview() {
     }
     val emptyCells = List(3) { RootUsageCalendarScreenUiState.CalendarCell.Empty }
     val calendarCells = (dayOfWeeks + emptyCells + days).toImmutableList()
-    AppRoot(isDarkTheme = true) {
-        RootUsageCalendarScreen(
-            modifier = Modifier.fillMaxSize(),
-            uiState = RootUsageCalendarScreenUiState(
-                event = object : RootUsageCalendarScreenUiState.Event {
-                    override suspend fun onViewInitialized() {}
-                    override fun refresh() {}
-                },
-                loadingState = RootUsageCalendarScreenUiState.LoadingState.Loaded(
-                    calendarCells = calendarCells,
-                    event = object : RootUsageCalendarScreenUiState.LoadedEvent {
-                        override fun loadMore() {}
+    AppRoot(isDarkTheme = isDarkTheme) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            RootUsageCalendarScreen(
+                contentPadding = PaddingValues(),
+                modifier = Modifier.fillMaxSize(),
+                uiState = RootUsageCalendarScreenUiState(
+                    event = object : RootUsageCalendarScreenUiState.Event {
+                        override suspend fun onViewInitialized() {}
+                        override fun refresh() {}
                     },
+                    loadingState = RootUsageCalendarScreenUiState.LoadingState.Loaded(
+                        calendarCells = calendarCells,
+                        event = object : RootUsageCalendarScreenUiState.LoadedEvent {
+                            override fun loadMore() {}
+                        },
+                    ),
                 ),
-            ),
-            stickyHeaderState = StickyHeaderState(enterAlways = false),
-        )
+                stickyHeaderState = StickyHeaderState(enterAlways = false),
+                isCurrentPage = true,
+            )
+        }
     }
 }

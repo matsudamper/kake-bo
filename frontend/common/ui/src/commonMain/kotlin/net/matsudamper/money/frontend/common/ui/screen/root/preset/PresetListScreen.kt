@@ -24,7 +24,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +40,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import net.matsudamper.money.frontend.common.ui.base.KakeBoPullToRefreshBox
 import net.matsudamper.money.frontend.common.ui.base.KakeBoTopAppBar
 import net.matsudamper.money.frontend.common.ui.base.RootScreenScaffold
 import net.matsudamper.money.frontend.common.ui.generated.resources.Res
@@ -112,11 +112,13 @@ public fun PresetListScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         when (val state = uiState.loadingState) {
             is PresetListScreenUiState.LoadingState.Loading -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()
@@ -125,7 +127,9 @@ public fun PresetListScreen(
 
             is PresetListScreenUiState.LoadingState.Error -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -149,7 +153,7 @@ public fun PresetListScreen(
                 val refreshState = rememberPullToRefreshState()
                 val coroutineScope = rememberCoroutineScope()
                 @OptIn(ExperimentalMaterial3Api::class)
-                PullToRefreshBox(
+                KakeBoPullToRefreshBox(
                     modifier = Modifier.fillMaxSize(),
                     state = refreshState,
                     isRefreshing = isRefreshing,
@@ -164,7 +168,9 @@ public fun PresetListScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = fabSize + fabPadding * 2),
+                            contentPadding = PaddingValues(
+                                bottom = contentPadding.calculateBottomPadding() + fabSize + fabPadding * 2,
+                            ),
                         ) {
                             items(state.items, key = { it.id }) { item ->
                                 var showMenu by remember { mutableStateOf(false) }
@@ -244,6 +250,7 @@ public fun PresetListScreen(
                         FloatingActionButton(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
+                                .padding(contentPadding)
                                 .padding(
                                     end = windowInsets.calculateEndPadding(layoutDirection) + fabPadding,
                                     bottom = fabPadding,

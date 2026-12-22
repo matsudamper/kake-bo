@@ -1,9 +1,9 @@
 package net.matsudamper.money.backend.graphql.resolver.mutation
 
 import java.util.concurrent.CompletionStage
-import kotlinx.coroutines.runBlocking
 import graphql.execution.DataFetcherResult
 import graphql.schema.DataFetchingEnvironment
+import net.matsudamper.money.backend.base.ServerEnv
 import net.matsudamper.money.backend.graphql.GraphQlContext
 import net.matsudamper.money.backend.graphql.otelSupplyAsync
 import net.matsudamper.money.backend.graphql.toDataFetcher
@@ -108,43 +108,59 @@ class AdminMutationResolverImpl : AdminMutationResolver {
         env: DataFetchingEnvironment,
     ): CompletionStage<DataFetcherResult<QlAdminLoginResult>> {
         val context = env.graphQlContext.get<GraphQlContext>(GraphQlContext::class.java.name)
-        return otelSupplyAsync {
-            runBlocking {
-                minExecutionTime(LOGIN_MINIMUM_EXECUTION_TIME_MILLIS) {
-                    val adminLoginRepository = context.diContainer.createAdminLoginRepository()
-                    val encryptInfo = adminLoginRepository.getLoginEncryptInfo()
-                        ?: return@minExecutionTime QlAdminLoginResult(isSuccess = false)
+        return minExecutionTime(LOGIN_MINIMUM_EXECUTION_TIME_MILLIS) {
+            val adminLoginRepository = context.diContainer.createAdminLoginRepository()
+            val encryptInfo = adminLoginRepository.getLoginEncryptInfo()
+                ?: return@minExecutionTime QlAdminLoginResult(isSuccess = false)
 
-                    val algorithm = IPasswordManager.Algorithm.entries
-                        .firstOrNull { it.algorithmName == encryptInfo.algorithm }
-                        ?: return@minExecutionTime QlAdminLoginResult(isSuccess = false)
+            val algorithm = IPasswordManager.Algorithm.entries
+                .firstOrNull { it.algorithmName == encryptInfo.algorithm }
+                ?: return@minExecutionTime QlAdminLoginResult(isSuccess = false)
 
-                    val passwordManager = PasswordManager()
-                    val hashedPassword = passwordManager.getHashedPassword(
-                        password = password,
-                        salt = encryptInfo.salt,
-                        iterationCount = encryptInfo.iterationCount,
-                        keyLength = encryptInfo.keyLength,
-                        algorithm = algorithm,
-                    )
-                    val encodedPassword = java.util.Base64.getEncoder().encodeToString(hashedPassword)
+            val passwordManager = PasswordManager()
+            val hashedPassword = passwordManager.getHashedPassword(
+                password = password,
+                salt = encryptInfo.salt,
+                iterationCount = encryptInfo.iterationCount,
+                keyLength = encryptInfo.keyLength,
+                algorithm = algorithm,
+            )
+            val encodedPassword = java.util.Base64.getEncoder().encodeToString(hashedPassword)
 
-                    if (adminLoginRepository.verifyPassword(encodedPassword)) {
-                        val adminSession = context.diContainer.createAdminUserSessionRepository().createSession()
-                        context.setAdminSessionCookie(
-                            value = adminSession.adminSessionId.id,
-                            expires = adminSession.expire,
-                        )
-                        QlAdminLoginResult(
-                            isSuccess = true,
-                        )
-                    } else {
-                        QlAdminLoginResult(
-                            isSuccess = false,
-                        )
-                    }
-                }
+            if (adminLoginRepository.verifyPassword(encodedPassword)) {
+                val adminSession = context.diContainer.createAdminUserSessionRepository().createSession()
+                context.setAdminSessionCookie(
+                    value = adminSession.adminSessionId.id,
+                    expires = adminSession.expire,
+                )
+                QlAdminLoginResult(
+                    isSuccess = true,
+                )
+            } else {
+                QlAdminLoginResult(
+                    isSuccess = false,
+                )
             }
+        }.toDataFetcher()
+    }
+
+    override fun adminLoginWithUserSession(
+        adminMutation: QlAdminMutation,
+        env: DataFetchingEnvironment,
+    ): CompletionStage<DataFetcherResult<QlAdminLoginResult>> {
+        val context = env.graphQlContext.get<GraphQlContext>(GraphQlContext::class.java.name)
+        val userId = context.verifyUserSessionAndGetUserId()
+
+        return otelSupplyAsync {
+            if (userId.value !in ServerEnv.adminUserIds) {
+                return@otelSupplyAsync QlAdminLoginResult(isSuccess = false)
+            }
+            val adminSession = context.diContainer.createAdminUserSessionRepository().createSession()
+            context.setAdminSessionCookie(
+                value = adminSession.adminSessionId.id,
+                expires = adminSession.expire,
+            )
+            QlAdminLoginResult(isSuccess = true)
         }.toDataFetcher()
     }
 

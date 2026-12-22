@@ -18,10 +18,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -35,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -51,6 +53,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -59,8 +62,12 @@ import androidx.compose.ui.window.PopupProperties
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
 import coil3.compose.SubcomposeAsyncImage
+import coil3.request.ImageRequest
 import net.matsudamper.money.frontend.common.base.ImmutableList
+import net.matsudamper.money.frontend.common.base.ImmutableList.Companion.toImmutableList
+import net.matsudamper.money.frontend.common.base.image.DroppedImages
 import net.matsudamper.money.frontend.common.ui.AppRoot
 import net.matsudamper.money.frontend.common.ui.LocalIsLargeScreen
 import net.matsudamper.money.frontend.common.ui.base.CategorySelectDialog
@@ -72,7 +79,6 @@ import net.matsudamper.money.frontend.common.ui.base.LoadingErrorContent
 import net.matsudamper.money.frontend.common.ui.generated.resources.Res
 import net.matsudamper.money.frontend.common.ui.generated.resources.ic_arrow_back
 import net.matsudamper.money.frontend.common.ui.generated.resources.ic_email
-import net.matsudamper.money.frontend.common.ui.generated.resources.ic_image
 import net.matsudamper.money.frontend.common.ui.generated.resources.ic_more_vert
 import net.matsudamper.money.frontend.common.ui.layout.AlertDialog
 import net.matsudamper.money.frontend.common.ui.layout.CalendarDialog
@@ -83,8 +89,11 @@ import net.matsudamper.money.frontend.common.ui.layout.UrlClickableText
 import net.matsudamper.money.frontend.common.ui.layout.UrlMenuDialog
 import net.matsudamper.money.frontend.common.ui.layout.html.text.fullscreen.FullScreenTextInput
 import net.matsudamper.money.frontend.common.ui.layout.image.ImageLoadingPlaceholder
-import net.matsudamper.money.frontend.common.ui.layout.image.ImageUploadButton
+import net.matsudamper.money.frontend.common.ui.layout.image.ImageUploadDropArea
 import net.matsudamper.money.frontend.common.ui.layout.image.ZoomableImageDialog
+import net.matsudamper.money.frontend.common.ui.layout.image.ZoomableImageDialogImages
+import net.matsudamper.money.frontend.common.ui.layout.image.imageDropTarget
+import net.matsudamper.money.frontend.common.ui.layout.image.rememberImageDropTargetState
 import org.jetbrains.compose.resources.painterResource
 
 public data class MoneyUsageScreenUiState(
@@ -147,6 +156,7 @@ public data class MoneyUsageScreenUiState(
     public data class MoneyUsage(
         val title: String,
         val description: Clickable,
+        val descriptionEditor: DescriptionEditor?,
         val amount: String,
         val category: String,
         val date: String,
@@ -155,6 +165,21 @@ public data class MoneyUsageScreenUiState(
         val uploadQueueItems: ImmutableList<UploadQueueItem>,
         val event: MoneyUsageEvent,
     )
+
+    public data class DescriptionEditor(
+        val text: String,
+        val saveButtonEnabled: Boolean,
+        val event: DescriptionEditorEvent,
+    )
+
+    @Immutable
+    public interface DescriptionEditorEvent {
+        public fun onChangeText(text: String)
+
+        public fun onClickSave()
+
+        public fun onClickCancel()
+    }
 
     public data class UploadQueueItem(
         val id: String,
@@ -166,6 +191,7 @@ public data class MoneyUsageScreenUiState(
     )
 
     public data class ImageItem(
+        val thumbnailUrl: String,
         val url: String,
         val event: ImageItemEvent,
     )
@@ -199,6 +225,8 @@ public data class MoneyUsageScreenUiState(
         public fun onClickAmountChange()
 
         public fun onClickUploadImage()
+
+        public fun onDropImages(droppedImages: DroppedImages)
     }
 
     @Immutable
@@ -533,19 +561,96 @@ private fun MainCard(
                 body = { Text(uiState.amount) },
             )
             HorizontalDivider(modifier = Modifier.fillMaxWidth().height(1.dp))
-            ChangeableFieldRow(
-                modifier = Modifier.padding(vertical = 12.dp),
-                multiline = true,
-                title = "説明",
-                onClickChange = { uiState.event.onClickDescription() },
-                body = {
-                    UrlClickableText(
-                        text = uiState.description.text,
-                        onClickUrl = { uiState.description.event.onClickUrl(it) },
-                        onLongClickUrl = { uiState.description.event.onLongClickUrl(it) },
+            val descriptionEditor = uiState.descriptionEditor
+            if (descriptionEditor == null) {
+                ChangeableFieldRow(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    multiline = true,
+                    title = "説明",
+                    onClickChange = { uiState.event.onClickDescription() },
+                    body = {
+                        UrlClickableText(
+                            text = uiState.description.text,
+                            onClickUrl = { uiState.description.event.onClickUrl(it) },
+                            onLongClickUrl = { uiState.description.event.onLongClickUrl(it) },
+                        )
+                    },
+                )
+            } else {
+                DescriptionEditorRow(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    uiState = descriptionEditor,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DescriptionEditorRow(
+    modifier: Modifier = Modifier,
+    uiState: MoneyUsageScreenUiState.DescriptionEditor,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "説明",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            // 表示時の文字位置から動かないよう、標準の TextField の内側の余白をなくして描画する
+            val textFieldInteractionSource = remember { MutableInteractionSource() }
+            val textFieldColors = TextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+            )
+            BasicTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = uiState.text,
+                onValueChange = { uiState.event.onChangeText(it) },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                interactionSource = textFieldInteractionSource,
+                decorationBox = { innerTextField ->
+                    TextFieldDefaults.DecorationBox(
+                        value = uiState.text,
+                        innerTextField = innerTextField,
+                        enabled = true,
+                        singleLine = false,
+                        visualTransformation = VisualTransformation.None,
+                        interactionSource = textFieldInteractionSource,
+                        colors = textFieldColors,
+                        contentPadding = PaddingValues(bottom = 4.dp),
                     )
                 },
             )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Column(
+            modifier = Modifier.width(IntrinsicSize.Max),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = { uiState.event.onClickSave() },
+                enabled = uiState.saveButtonEnabled,
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.fillMaxWidth().height(32.dp),
+                shape = MaterialTheme.shapes.small,
+            ) {
+                Text("保存", style = MaterialTheme.typography.labelMedium)
+            }
+            OutlinedButton(
+                onClick = { uiState.event.onClickCancel() },
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
+                modifier = Modifier.fillMaxWidth().height(32.dp),
+                shape = MaterialTheme.shapes.small,
+            ) {
+                Text("キャンセル", style = MaterialTheme.typography.labelMedium)
+            }
         }
     }
 }
@@ -590,6 +695,7 @@ private fun ChangeableFieldRow(
                 body()
             }
         }
+        Spacer(modifier = Modifier.width(8.dp))
         OutlinedButton(
             onClick = onClickChange,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
@@ -613,9 +719,17 @@ private fun ImagesCard(
     uiState: MoneyUsageScreenUiState.MoneyUsage,
 ) {
     var selectedImageUrl by remember { mutableStateOf<String?>(null) }
+    val imageDropTargetState = rememberImageDropTargetState(
+        onDropImages = { uiState.event.onDropImages(it) },
+    )
 
     Card(modifier = modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .imageDropTarget(imageDropTargetState)
+                .padding(16.dp),
+        ) {
             Text(
                 text = "画像",
                 style = MaterialTheme.typography.labelLarge,
@@ -662,38 +776,22 @@ private fun ImagesCard(
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_image),
-                        contentDescription = null,
-                        modifier = Modifier.size(48.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = "画像なし",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Spacer(modifier = Modifier.height(8.dp))
             }
 
-            ImageUploadButton(
-                onClick = { uiState.event.onClickUploadImage() },
+            ImageUploadDropArea(
+                dragHovering = imageDropTargetState.dragHovering,
+                onClickUpload = { uiState.event.onClickUploadImage() },
             )
         }
     }
 
     selectedImageUrl?.let { imageUrl ->
+        val imageUrls = uiState.images.map { it.url }.toImmutableList()
         ZoomableImageDialog(
-            imageUrl = imageUrl,
+            images = ZoomableImageDialogImages(
+                imageUrls = imageUrls,
+                initialIndex = imageUrls.indexOf(imageUrl).coerceAtLeast(0),
+            ),
             onDismissRequest = { selectedImageUrl = null },
         )
     }
@@ -709,7 +807,7 @@ private fun ImageItemContent(
 
     Box(modifier = Modifier.fillMaxSize()) {
         SubcomposeAsyncImage(
-            model = imageItem.url,
+            model = imageItem.thumbnailUrl,
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -781,8 +879,16 @@ private fun UploadQueueItemContent(
         contentAlignment = Alignment.Center,
     ) {
         if (queueItem.previewBytes != null) {
+            val platformContext = LocalPlatformContext.current
+            val previewRequest = remember(platformContext, queueItem.id, queueItem.previewBytes) {
+                ImageRequest.Builder(platformContext)
+                    .data(queueItem.previewBytes)
+                    .memoryCacheKey(queueItem.id)
+                    .placeholderMemoryCacheKey(queueItem.id)
+                    .build()
+            }
             AsyncImage(
-                model = queueItem.previewBytes,
+                model = previewRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
@@ -896,6 +1002,31 @@ private fun MailsSection(
 @Composable
 @Preview
 private fun MoneyUsageScreenPreview() {
+    MoneyUsageScreenPreviewContent(descriptionEditor = null)
+}
+
+@Composable
+@Preview
+private fun MoneyUsageScreenDescriptionEditingPreview() {
+    MoneyUsageScreenPreviewContent(
+        descriptionEditor = MoneyUsageScreenUiState.DescriptionEditor(
+            text = "食料品の購入",
+            saveButtonEnabled = true,
+            event = object : MoneyUsageScreenUiState.DescriptionEditorEvent {
+                override fun onChangeText(text: String) = Unit
+
+                override fun onClickSave() = Unit
+
+                override fun onClickCancel() = Unit
+            },
+        ),
+    )
+}
+
+@Composable
+private fun MoneyUsageScreenPreviewContent(
+    descriptionEditor: MoneyUsageScreenUiState.DescriptionEditor?,
+) {
     val moneyUsageEvent = object : MoneyUsageScreenUiState.MoneyUsageEvent {
         override fun onClickTitleChange() = Unit
 
@@ -912,6 +1043,7 @@ private fun MoneyUsageScreenPreview() {
         override fun onClickAmountChange() = Unit
 
         override fun onClickUploadImage() = Unit
+        override fun onDropImages(droppedImages: DroppedImages) = Unit
     }
     AppRoot(isDarkTheme = false) {
         MoneyUsageScreen(
@@ -935,6 +1067,7 @@ private fun MoneyUsageScreenPreview() {
                                 override fun onLongClickUrl(text: String) = Unit
                             },
                         ),
+                        descriptionEditor = descriptionEditor,
                         amount = "3,500円",
                         category = "食費 / スーパー",
                         date = "2026/10/06",

@@ -21,7 +21,7 @@ public fun RootHomeTabScreenScaffold(
     menu: @Composable () -> Unit = {},
     actions: @Composable () -> Unit = {},
     windowInsets: PaddingValues,
-    content: @Composable () -> Unit,
+    content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
     RootScreenScaffold(
         modifier = modifier.fillMaxSize(),
@@ -50,8 +50,8 @@ public fun RootHomeTabScreenScaffold(
                 },
             )
         },
-        content = {
-            content()
+        content = { contentPadding ->
+            content(contentPadding)
         },
     )
 }

@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -158,7 +159,7 @@ public fun RootUsageHostScreen(
     uiState: RootUsageHostScreenUiState,
     windowInsets: PaddingValues,
     stickyHeaderState: StickyHeaderState,
-    content: @Composable () -> Unit,
+    content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
     if (uiState.textInputUiState != null) {
         FullScreenTextInput(
@@ -176,7 +177,7 @@ public fun RootUsageHostScreen(
         uiState.event.onViewInitialized()
     }
 
-    var isDatePickerExpanded by remember { mutableStateOf(false) }
+    var isDatePickerExpanded by rememberSaveable { mutableStateOf(false) }
 
     RootScreenScaffold(
         modifier = modifier.fillMaxSize(),
@@ -201,7 +202,7 @@ public fun RootUsageHostScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             Column {
                 Column(
                     modifier = Modifier.stickyHeader(stickyHeaderState),
@@ -264,7 +265,7 @@ public fun RootUsageHostScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                 }
-                content()
+                content(contentPadding)
             }
         },
     )
@@ -637,14 +638,17 @@ private fun ListPreview() {
             override fun onClickTitle() {}
         },
     )
+    val stickyHeaderState = remember { StickyHeaderState(enterAlways = false) }
     AppRoot(isDarkTheme = true) {
         RootUsageHostScreen(
             uiState = hostScreenUiState,
             windowInsets = PaddingValues(),
-            stickyHeaderState = StickyHeaderState(enterAlways = false),
-        ) {
+            stickyHeaderState = stickyHeaderState,
+        ) { contentPadding ->
             RootUsageListScreen(
+                contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
+                stickyHeaderState = stickyHeaderState,
                 uiState = RootUsageListScreenUiState(
                     event = object : RootUsageListScreenUiState.Event {
                         override suspend fun onViewInitialized() {}

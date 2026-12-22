@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
 import net.matsudamper.money.frontend.common.ui.base.CategorySelectDialog
+import net.matsudamper.money.frontend.common.ui.base.KakeBoPullToRefreshBox
 import net.matsudamper.money.frontend.common.ui.base.KakeBoTopAppBar
 import net.matsudamper.money.frontend.common.ui.base.LoadingErrorContent
 import net.matsudamper.money.frontend.common.ui.base.RootScreenScaffold
@@ -112,8 +112,9 @@ public fun PresetDetailScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         SettingScaffold(
+            contentPadding = contentPadding,
             modifier = Modifier.fillMaxSize(),
             title = {
                 Text(text = "プリセット詳細")
@@ -145,10 +146,8 @@ public fun PresetDetailScreen(
                     val refreshState = rememberPullToRefreshState()
                     val coroutineScope = rememberCoroutineScope()
                     @OptIn(ExperimentalMaterial3Api::class)
-                    PullToRefreshBox(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues),
+                    KakeBoPullToRefreshBox(
+                        modifier = Modifier.fillMaxSize(),
                         state = refreshState,
                         isRefreshing = isRefreshing,
                         onRefresh = {
@@ -162,7 +161,8 @@ public fun PresetDetailScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .verticalScroll(rememberScrollState()),
+                                .verticalScroll(rememberScrollState())
+                                .padding(paddingValues),
                         ) {
                             SettingItem(
                                 title = "プリセット名",

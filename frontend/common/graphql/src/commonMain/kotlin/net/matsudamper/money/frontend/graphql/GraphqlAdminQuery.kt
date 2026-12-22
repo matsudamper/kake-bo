@@ -1,8 +1,8 @@
 package net.matsudamper.money.frontend.graphql
 
 import com.apollographql.apollo.api.ApolloResponse
-import com.apollographql.apollo.cache.normalized.FetchPolicy
-import com.apollographql.apollo.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.FetchPolicy
+import com.apollographql.cache.normalized.fetchPolicy
 import net.matsudamper.money.element.ImageId
 import net.matsudamper.money.element.UserId
 
@@ -37,6 +37,26 @@ class GraphqlAdminQuery(
                     password = password,
                 ),
             )
+            .execute()
+    }
+
+    suspend fun adminLoginWithUserSession(): ApolloResponse<AdminLoginWithUserSessionMutation.Data> {
+        return graphqlClient.apolloClient
+            .mutation(AdminLoginWithUserSessionMutation())
+            .execute()
+    }
+
+    suspend fun getFidoLoginInfo(): ApolloResponse<AdminLoginScreenFidoInfoQuery.Data> {
+        return graphqlClient.apolloClient
+            .query(AdminLoginScreenFidoInfoQuery())
+            .fetchPolicy(FetchPolicy.NetworkOnly)
+            .execute()
+    }
+
+    suspend fun getLoginScreen(): ApolloResponse<AdminLoginScreenQuery.Data> {
+        return graphqlClient.apolloClient
+            .query(AdminLoginScreenQuery())
+            .fetchPolicy(FetchPolicy.NetworkOnly)
             .execute()
     }
 

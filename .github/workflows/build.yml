@@ -24,16 +24,25 @@ jobs:
       GRADLE_OPTS: -Dkotlin.compiler.execution.strategy=in-process -Dorg.gradle.workers.max=2 -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs="-Xmx4500m"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '25'
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: matsudamper/actions/gradle-remote-cache-credentials@b23e18acbc459f662854bf84ec879d3e63793193 # v1.3.0
+        continue-on-error: true
       - run: ./gradlew ktlintCheck --continue
       - run: ./gradlew detekt --continue
+      - name: Restore debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        if: env.DEBUG_KEYSTORE_BASE64 != ''
+        run: |
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/debug.keystore"
       - env:
           CI: true
+          DEBUG_KEYSTORE_PATH: ${{ runner.temp }}/debug.keystore
         run: ./gradlew :frontend:android:app:assembleDebug
       - name: Rename APK with branch and short hash
         env:
@@ -56,14 +65,14 @@ jobs:
           compression-level: 9
       - name: Upload APK to S3
         id: upload_s3
-        uses: matsudamper/actions/upload-matsudamper-s3@5c2f397727eaf53708de3f663fa9b754f55d80be # v1.1.1
+        uses: matsudamper/actions/upload-matsudamper-s3@b23e18acbc459f662854bf84ec879d3e63793193 # v1.3.0
         continue-on-error: true
         with:
           file_path: ${{ env.APK_PATH }}
       - name: Upload GitHub QR artifact
         if: github.event_name == 'pull_request'
         id: github_qr_artifact
-        uses: matsudamper/actions/upload-qr-code@5c2f397727eaf53708de3f663fa9b754f55d80be # v1.1.1
+        uses: matsudamper/actions/upload-qr-code@b23e18acbc459f662854bf84ec879d3e63793193 # v1.3.0
         with:
           url: ${{ steps.upload_apk.outputs.artifact-url }}
           output_path: qrcode-github.png
@@ -71,14 +80,14 @@ jobs:
       - name: Upload S3 QR artifact
         if: github.event_name == 'pull_request' && steps.upload_s3.outputs.url != ''
         id: s3_qr_artifact
-        uses: matsudamper/actions/upload-qr-code@5c2f397727eaf53708de3f663fa9b754f55d80be # v1.1.1
+        uses: matsudamper/actions/upload-qr-code@b23e18acbc459f662854bf84ec879d3e63793193 # v1.3.0
         with:
           url: ${{ steps.upload_s3.outputs.url }}
           output_path: qrcode-s3.png
           artifact_name: apk-qr-code-s3
       - name: APKダウンロードURLをコメント
         if: github.event_name == 'pull_request'
-        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         with:
           header: apk-download
           recreate: true

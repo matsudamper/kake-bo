@@ -104,6 +104,38 @@ public class BrowserNavBackstackTest : DescribeSpec(
             }
         }
 
+        describe("replaceEntryBeforeCurrent") {
+            it("末尾は残したまま、その一つ前のエントリが置き換わる") {
+                val backstack = BrowserNavBackstack(home)
+                backstack.navigate(screenA)
+                backstack.navigate(screenB)
+                backstack.replaceEntryBeforeCurrent(screenC)
+
+                backstack.entries.map { it.sameScreenId }
+                    .shouldBeEqual(listOf(home.sameScreenId, screenC.sameScreenId, screenB.sameScreenId))
+            }
+
+            it("続けて末尾を置き換えると、置き換えた一つ前のエントリは残ったまま末尾だけが変わる") {
+                val screenB2 = createScreen("B2")
+                val backstack = BrowserNavBackstack(home)
+                backstack.navigate(screenA)
+                backstack.navigate(screenB)
+                backstack.replaceEntryBeforeCurrent(screenC)
+                backstack.navigateReplace(screenB2)
+
+                backstack.entries.map { it.sameScreenId }
+                    .shouldBeEqual(listOf(home.sameScreenId, screenC.sameScreenId, screenB2.sameScreenId))
+            }
+
+            it("エントリが1件の場合は変化しない") {
+                val backstack = BrowserNavBackstack(home)
+                backstack.replaceEntryBeforeCurrent(screenA)
+
+                backstack.entries.map { it.sameScreenId }
+                    .shouldBeEqual(listOf(home.sameScreenId))
+            }
+        }
+
         describe("handlePopState") {
             context("戻る（delta < 0）") {
                 it("1ステップ戻ると末尾エントリが1件削除される") {
@@ -150,13 +182,33 @@ public class BrowserNavBackstackTest : DescribeSpec(
             }
 
             context("delta == 0") {
-                it("エントリは変化しない") {
+                it("末尾がcurrentScreenと同じならエントリは変化しない") {
                     val backstack = BrowserNavBackstack(home)
                     backstack.navigate(screenA)
-                    backstack.handlePopState(delta = 0, currentScreen = screenB)
+                    backstack.handlePopState(delta = 0, currentScreen = screenA)
 
                     backstack.entries.map { it.sameScreenId }
                         .shouldBeEqual(listOf(home.sameScreenId, screenA.sameScreenId))
+                }
+
+                it("リロード後に戻ってindexが同じ場合は末尾がcurrentScreenに置き換わる") {
+                    val backstack = BrowserNavBackstack(home)
+                    backstack.addScreen(screenB)
+                    backstack.handlePopState(delta = 0, currentScreen = screenA)
+
+                    backstack.entries.map { it.sameScreenId }
+                        .shouldBeEqual(listOf(home.sameScreenId, screenA.sameScreenId))
+                }
+            }
+
+            context("リロード後にエントリに無い画面へ戻る") {
+                it("削除後の末尾がcurrentScreenと異なる場合は置き換わる") {
+                    val backstack = BrowserNavBackstack(home)
+                    backstack.addScreen(screenB)
+                    backstack.handlePopState(delta = -1, currentScreen = screenA)
+
+                    backstack.entries.map { it.sameScreenId }
+                        .shouldBeEqual(listOf(screenA.sameScreenId))
                 }
             }
         }

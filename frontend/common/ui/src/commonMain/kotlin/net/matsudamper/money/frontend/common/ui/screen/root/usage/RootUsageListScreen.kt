@@ -22,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -40,8 +39,11 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.matsudamper.money.frontend.common.base.ImmutableList
+import net.matsudamper.money.frontend.common.ui.StickyHeaderState
+import net.matsudamper.money.frontend.common.ui.base.KakeBoPullToRefreshBox
 import net.matsudamper.money.frontend.common.ui.base.LocalScrollToTopHandler
 import net.matsudamper.money.frontend.common.ui.layout.GridColumn
+import net.matsudamper.money.frontend.common.ui.stickyHeaderScrollable
 
 public data class RootUsageListScreenUiState(
     val event: Event,
@@ -96,6 +98,8 @@ public data class RootUsageListScreenUiState(
 public fun RootUsageListScreen(
     modifier: Modifier = Modifier,
     uiState: RootUsageListScreenUiState,
+    stickyHeaderState: StickyHeaderState,
+    contentPadding: PaddingValues,
 ) {
     LaunchedEffect(Unit) {
         uiState.event.onViewInitialized()
@@ -103,7 +107,7 @@ public fun RootUsageListScreen(
     val state = rememberPullToRefreshState()
     val coroutineScope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
-    PullToRefreshBox(
+    KakeBoPullToRefreshBox(
         isRefreshing = isRefreshing,
         modifier = modifier,
         state = state,
@@ -137,8 +141,9 @@ public fun RootUsageListScreen(
                     LoadedContent(
                         modifier = Modifier.fillMaxSize(),
                         uiState = uiState.loadingState,
-                        paddingValues = PaddingValues(),
+                        paddingValues = contentPadding,
                         lazyListState = lazyListState,
+                        stickyHeaderState = stickyHeaderState,
                     )
                 }
 
@@ -147,7 +152,9 @@ public fun RootUsageListScreen(
                         isRefreshing = false
                     }
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(contentPadding),
                     )
                 }
             }
@@ -160,14 +167,20 @@ private fun LoadedContent(
     modifier: Modifier = Modifier,
     uiState: RootUsageListScreenUiState.LoadingState.Loaded,
     lazyListState: LazyListState,
+    stickyHeaderState: StickyHeaderState,
     paddingValues: PaddingValues,
 ) {
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.stickyHeaderScrollable(
+            state = stickyHeaderState,
+            listState = lazyListState,
+            receivesHeaderScroll = true,
+        ),
         state = lazyListState,
         contentPadding = PaddingValues(
             start = paddingValues.calculateStartPadding(LayoutDirection.Ltr),
             end = paddingValues.calculateEndPadding(LayoutDirection.Ltr),
+            bottom = paddingValues.calculateBottomPadding(),
         ),
     ) {
         item {
@@ -210,9 +223,6 @@ private fun LoadedContent(
                     )
                 }
             }
-        }
-        item {
-            Spacer(modifier = Modifier.heightIn(paddingValues.calculateBottomPadding()))
         }
     }
 }

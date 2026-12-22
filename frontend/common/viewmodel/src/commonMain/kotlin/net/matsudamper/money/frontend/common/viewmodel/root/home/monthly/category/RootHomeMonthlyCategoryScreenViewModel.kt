@@ -20,14 +20,13 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 import com.apollographql.apollo.api.ApolloResponse
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.cache.normalized.FetchPolicy
-import com.apollographql.apollo.cache.normalized.fetchPolicy
-import com.apollographql.apollo.cache.normalized.watch
+import com.apollographql.cache.normalized.FetchPolicy
+import com.apollographql.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.watch
 import net.matsudamper.money.element.MoneyUsageCategoryId
-import net.matsudamper.money.frontend.common.base.AppSettingsRepository
-import net.matsudamper.money.frontend.common.base.IO
 import net.matsudamper.money.frontend.common.base.ImmutableList
 import net.matsudamper.money.frontend.common.base.ImmutableList.Companion.toImmutableList
+import net.matsudamper.money.frontend.common.base.PlatformIO
 import net.matsudamper.money.frontend.common.base.nav.ScopedObjectFeature
 import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructure
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
@@ -47,6 +46,7 @@ import net.matsudamper.money.frontend.common.viewmodel.lib.Formatter
 import net.matsudamper.money.frontend.graphql.GraphqlClient
 import net.matsudamper.money.frontend.graphql.MonthlyCategoryScreenListQuery
 import net.matsudamper.money.frontend.graphql.MonthlyCategoryScreenQuery
+import net.matsudamper.money.frontend.graphql.type.MoneyUsagesConnection
 import net.matsudamper.money.frontend.graphql.type.MoneyUsagesQueryOrderType
 import net.matsudamper.money.frontend.graphql.updateOperation
 
@@ -56,7 +56,6 @@ public class RootHomeMonthlyCategoryScreenViewModel(
     loginCheckUseCase: GlobalEventHandlerLoginCheckUseCaseDelegate,
     private val navController: ScreenNavController,
     private val graphqlClient: GraphqlClient,
-    private val appSettingsRepository: AppSettingsRepository,
 ) : CommonViewModel(scopedObjectFeature) {
     private val reservedColorModel = ReservedColorModel()
 
@@ -128,16 +127,9 @@ public class RootHomeMonthlyCategoryScreenViewModel(
                         order = order,
                     )
                 }
-
-                override fun onToggleShowImages() {
-                    appSettingsRepository.setShowImagesInMonthlyScreen(
-                        !viewModelStateFlow.value.showImages,
-                    )
-                }
             },
             loadingState = RootHomeMonthlyCategoryScreenUiState.LoadingState.Loading,
             headerTitle = "",
-            showImages = false,
             currentSortType = SortSectionType.Date,
             sortOrder = SortSectionOrder.Ascending,
         ),
@@ -168,15 +160,9 @@ public class RootHomeMonthlyCategoryScreenViewModel(
                         val descriptionText = viewModelState.categoryName ?: "カテゴリ別一覧"
                         "$yearText $descriptionText"
                     },
-                    showImages = viewModelState.showImages,
                     currentSortType = viewModelState.sortStateMap.currentSortState.type,
                     sortOrder = viewModelState.sortStateMap.currentSortState.order,
                 )
-            }
-        }
-        viewModelScope.launch {
-            appSettingsRepository.showImagesInMonthlyScreen.collectLatest { showImages ->
-                viewModelStateFlow.update { it.copy(showImages = showImages) }
             }
         }
     }
@@ -187,7 +173,12 @@ public class RootHomeMonthlyCategoryScreenViewModel(
             amount = "${Formatter.formatMoney(node.amount)}円",
             subCategory = node.moneyUsageSubCategory?.name.orEmpty(),
             date = Formatter.formatDateTime(node.date),
-            imageUrls = node.images.map { it.url }.toImmutableList(),
+            images = node.images.map { image ->
+                RootHomeMonthlyCategoryScreenUiState.ImageItem(
+                    thumbnailUrl = image.thumbnailUrl ?: image.url,
+                    url = image.url,
+                )
+            }.toImmutableList(),
             event = object : RootHomeMonthlyCategoryScreenUiState.Item.Event {
                 override fun onClick() {
                     viewModelScope.launch {
@@ -258,7 +249,7 @@ public class RootHomeMonthlyCategoryScreenViewModel(
     private suspend fun fetchCategoryName() {
         val categoryId = viewModelStateFlow.value.categoryId
         val query = MonthlyCategoryScreenQuery(id = categoryId)
-        val response = withContext(Dispatchers.IO) {
+        val response = withContext(Dispatchers.PlatformIO) {
             graphqlClient.apolloClient.query(query)
                 .fetchPolicy(FetchPolicy.NetworkOnly)
                 .execute()
@@ -300,6 +291,7 @@ public class RootHomeMonthlyCategoryScreenViewModel(
                         data = before.copy(
                             user = before.user?.copy(
                                 moneyUsages = MonthlyCategoryScreenListQuery.MoneyUsages(
+                                    __typename = MoneyUsagesConnection.type.name,
                                     cursor = response.data?.user?.moneyUsages?.cursor,
                                     hasMore = response.data?.user?.moneyUsages?.hasMore ?: false,
                                     nodes = beforeNodes + newNodes,
@@ -313,7 +305,7 @@ public class RootHomeMonthlyCategoryScreenViewModel(
     }
 
     private suspend fun queryExec(query: MonthlyCategoryScreenListQuery): ApolloResponse<MonthlyCategoryScreenListQuery.Data> {
-        return withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.PlatformIO) {
             graphqlClient.apolloClient.query(query)
                 .fetchPolicy(FetchPolicy.NetworkOnly)
                 .execute()
@@ -371,7 +363,6 @@ public class RootHomeMonthlyCategoryScreenViewModel(
         val month: Int,
         val categoryId: MoneyUsageCategoryId,
         val categoryName: String? = null,
-        val showImages: Boolean = false,
         val apolloResponse: ApolloResponse<MonthlyCategoryScreenListQuery.Data>? = null,
         val sortStateMap: SortStateMap = SortStateMap(),
     ) {

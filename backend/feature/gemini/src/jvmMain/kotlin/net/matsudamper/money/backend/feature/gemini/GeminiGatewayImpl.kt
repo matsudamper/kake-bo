@@ -24,18 +24,21 @@ class GeminiGatewayImpl : GeminiGateway {
 
     override fun generateJson(
         apiKey: String,
+        model: GeminiGateway.Model,
+        thinking: Boolean,
         systemInstruction: String,
         userText: String,
         responseSchemaJson: String,
     ): Result<String> {
         return runCatching {
             val requestBody = createRequestBody(
+                thinking = thinking,
                 systemInstruction = systemInstruction,
                 userText = userText,
                 responseSchemaJson = responseSchemaJson,
             )
             val request = HttpRequest.newBuilder()
-                .uri(URI.create("$API_BASE_URL/models/$MODEL:generateContent"))
+                .uri(URI.create("$API_BASE_URL/models/${model.toModelName()}:generateContent"))
                 // parseImportedMailWithAi の @longRunning(timeoutSeconds: 90) より先に切れるようにして、結果をエラーとして返せるようにする
                 .timeout(Duration.ofSeconds(80))
                 .header("Content-Type", "application/json")
@@ -53,6 +56,7 @@ class GeminiGatewayImpl : GeminiGateway {
     }
 
     private fun createRequestBody(
+        thinking: Boolean,
         systemInstruction: String,
         userText: String,
         responseSchemaJson: String,
@@ -75,6 +79,11 @@ class GeminiGatewayImpl : GeminiGateway {
                 put("temperature", 0)
                 put("responseMimeType", "application/json")
                 put("responseSchema", json.parseToJsonElement(responseSchemaJson))
+                if (thinking) {
+                    putJsonObject("thinkingConfig") {
+                        put("thinkingBudget", THINKING_BUDGET_DYNAMIC)
+                    }
+                }
             }
         }
     }
@@ -94,6 +103,13 @@ class GeminiGatewayImpl : GeminiGateway {
         return runCatching { json.decodeFromString(ErrorResponse.serializer(), body).error?.message }
             .getOrNull()
             ?: body.take(200)
+    }
+
+    private fun GeminiGateway.Model.toModelName(): String {
+        return when (this) {
+            GeminiGateway.Model.FlashLite -> "gemini-flash-lite-latest"
+            GeminiGateway.Model.Flash -> "gemini-flash-latest"
+        }
     }
 
     class GeminiApiException(message: String) : Exception(message)
@@ -137,6 +153,6 @@ class GeminiGatewayImpl : GeminiGateway {
 
     private companion object {
         private const val API_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
-        private const val MODEL = "gemini-flash-lite-latest"
+        private const val THINKING_BUDGET_DYNAMIC = -1
     }
 }

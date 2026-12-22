@@ -12,6 +12,11 @@ internal class CommonScreenNavControllerImpl(
     override val backstackEntries: List<IScreenStructure> get() = navBackstack.toList()
     override val currentBackstackEntry: IScreenStructure? get() = navBackstack.lastOrNull()
     override val canGoBack: Boolean get() = navBackstack.size > 1
+    override val backDestinationEntry: IScreenStructure?
+        get() {
+            val current = navBackstack.lastOrNull() ?: return null
+            return navBackstack.dropLast(1).lastOrNull { it.sameScreenId != current.sameScreenId }
+        }
 
     override fun back() {
         val removed = navBackstack.removeAt(navBackstack.lastIndex)
@@ -24,6 +29,12 @@ internal class CommonScreenNavControllerImpl(
     override fun navigateReplace(navigation: IScreenStructure) {
         navBackstack.removeAt(navBackstack.lastIndex)
         navBackstack.add(navigation)
+    }
+
+    override fun replaceEntryBeforeCurrent(navigation: IScreenStructure) {
+        val entryBeforeCurrentIndex = navBackstack.lastIndex - 1
+        if (entryBeforeCurrentIndex < 0) return
+        navBackstack[entryBeforeCurrentIndex] = navigation
     }
 
     override fun navigate(navigation: IScreenStructure, savedState: Boolean) {

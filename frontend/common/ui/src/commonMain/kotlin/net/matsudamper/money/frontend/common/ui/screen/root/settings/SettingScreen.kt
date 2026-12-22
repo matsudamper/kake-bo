@@ -36,6 +36,7 @@ import org.jetbrains.compose.resources.painterResource
 
 public data class RootSettingScreenUiState(
     val kotlinVersion: String,
+    val adminMenuVisible: Boolean,
     val kakeboScaffoldListener: KakeboScaffoldListener,
     val event: Event,
 ) {
@@ -56,6 +57,7 @@ public data class RootSettingScreenUiState(
         public fun onClickUploadQueueDebug()
         public fun onClickTimezoneSetting()
         public fun onClickAiSetting()
+        public fun onClickAdmin()
     }
 }
 
@@ -88,8 +90,9 @@ public fun SettingRootScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             SettingScaffold(
+                contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
             ) { paddingValues ->
                 MainContent(
@@ -129,8 +132,8 @@ private fun MainContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(contentPadding)
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(contentPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(modifier = Modifier.height(24.dp))
@@ -193,6 +196,13 @@ private fun MainContent(
                 ) {
                     Text("画像アップロードキュー")
                 }
+                if (uiState.adminMenuVisible) {
+                    SettingListMenuItemButton(
+                        onClick = { uiState.event.onClickAdmin() },
+                    ) {
+                        Text("管理画面")
+                    }
+                }
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
                     modifier = Modifier.fillMaxWidth(),
@@ -211,6 +221,7 @@ private fun Preview() {
         SettingRootScreen(
             uiState = RootSettingScreenUiState(
                 kotlinVersion = "preview",
+                adminMenuVisible = true,
                 kakeboScaffoldListener = object : KakeboScaffoldListener {
                     override fun onClickTitle() {}
                 },
@@ -226,6 +237,7 @@ private fun Preview() {
                     override fun onClickUploadQueueDebug() {}
                     override fun onClickTimezoneSetting() {}
                     override fun onClickAiSetting() {}
+                    override fun onClickAdmin() {}
                 },
             ),
             windowInsets = PaddingValues(),

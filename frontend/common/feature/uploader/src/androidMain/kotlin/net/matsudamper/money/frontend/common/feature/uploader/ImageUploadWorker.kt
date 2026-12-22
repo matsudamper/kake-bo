@@ -24,8 +24,8 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import com.apollographql.apollo.api.Optional
-import com.apollographql.apollo.cache.normalized.FetchPolicy
-import com.apollographql.apollo.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.FetchPolicy
+import com.apollographql.cache.normalized.fetchPolicy
 import net.matsudamper.money.element.ImageId
 import net.matsudamper.money.element.MoneyUsageId
 import net.matsudamper.money.frontend.common.base.Logger
@@ -39,6 +39,7 @@ import net.matsudamper.money.frontend.graphql.serverProtocol
 import net.matsudamper.money.frontend.graphql.type.UpdateUsageQuery
 import net.matsudamper.money.image.ImageUploadApiPath
 import net.matsudamper.money.image.ImageUploadImageResponse
+import net.matsudamper.money.session.SessionCookieKeys
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
@@ -60,7 +61,7 @@ internal class ImageUploadWorker(
     private val okHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(120, TimeUnit.SECONDS)
             .build()
     }
 
@@ -251,7 +252,7 @@ internal class ImageUploadWorker(
             .post(requestBody)
             .apply {
                 if (userSessionId.isNotBlank()) {
-                    header("Cookie", "user_session_id=$userSessionId")
+                    header("Cookie", "${SessionCookieKeys.USER_SESSION_ID}=$userSessionId")
                 }
             }
             .build()

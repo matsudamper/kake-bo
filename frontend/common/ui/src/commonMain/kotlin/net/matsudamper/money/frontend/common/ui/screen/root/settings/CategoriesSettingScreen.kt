@@ -24,7 +24,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import net.matsudamper.money.frontend.common.base.ImmutableList
+import net.matsudamper.money.frontend.common.ui.base.KakeBoPullToRefreshBox
 import net.matsudamper.money.frontend.common.ui.base.KakeBoTopAppBar
 import net.matsudamper.money.frontend.common.ui.base.KakeboScaffoldListener
 import net.matsudamper.money.frontend.common.ui.base.RootScreenScaffold
@@ -126,8 +126,9 @@ public fun SettingCategoriesScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             MainContent(
+                contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
                 uiState = uiState,
             )
@@ -139,8 +140,10 @@ public fun SettingCategoriesScreen(
 public fun MainContent(
     modifier: Modifier,
     uiState: SettingCategoriesScreenUiState,
+    contentPadding: PaddingValues,
 ) {
     SettingScaffold(
+        contentPadding = contentPadding,
         modifier = modifier.fillMaxSize(),
         title = {
             Text(
@@ -172,7 +175,7 @@ public fun MainContent(
                 val fabSize = 56.dp
                 val refreshState = rememberPullToRefreshState()
                 @OptIn(ExperimentalMaterial3Api::class)
-                PullToRefreshBox(
+                KakeBoPullToRefreshBox(
                     modifier = Modifier.fillMaxSize(),
                     state = refreshState,
                     isRefreshing = uiState.isRefreshing,
@@ -183,7 +186,7 @@ public fun MainContent(
                         contentPadding = PaddingValues(
                             start = paddingValues.calculateStartPadding(layoutDirection),
                             end = paddingValues.calculateEndPadding(layoutDirection),
-                            bottom = fabSize + (FabPadding * 2),
+                            bottom = paddingValues.calculateBottomPadding() + fabSize + (FabPadding * 2),
                         ),
                         state = lazyListState,
                     ) {

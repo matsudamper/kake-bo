@@ -14,6 +14,8 @@ public interface ScreenNavController {
 
     public val canGoBack: Boolean
 
+    public val backDestinationEntry: IScreenStructure?
+
     public fun back()
 
     /**
@@ -25,6 +27,8 @@ public interface ScreenNavController {
     )
 
     public fun navigateReplace(navigation: IScreenStructure)
+
+    public fun replaceEntryBeforeCurrent(navigation: IScreenStructure)
 
     public fun navigateToHome()
 
