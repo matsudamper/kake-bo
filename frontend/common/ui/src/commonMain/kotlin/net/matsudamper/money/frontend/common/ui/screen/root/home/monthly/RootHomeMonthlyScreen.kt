@@ -171,7 +171,7 @@ public fun RootHomeMonthlyScreen(
 
             RootHomeMonthlyScreenUiState.LoadingState.Error -> {
                 LoadingErrorContent(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(contentPadding),
                     onClickRetry = {
                         // TODO
                     },

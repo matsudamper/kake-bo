@@ -141,7 +141,7 @@ public fun RootHomeTabPeriodScaffold(
 
                 RootHomeTabPeriodAndCategoryUiState.LoadingState.Error -> {
                     LoadingErrorContent(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().padding(contentPadding),
                         onClickRetry = {
                             uiState.event.onClickRetry()
                         },

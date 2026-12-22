@@ -94,7 +94,7 @@ public fun RootHomeMonthlySubCategoryScreen(
 
             RootHomeMonthlySubCategoryScreenUiState.LoadingState.Error -> {
                 LoadingErrorContent(
-                    modifier = Modifier,
+                    modifier = Modifier.padding(contentPadding),
                     onClickRetry = { /* TODO */ },
                 )
             }

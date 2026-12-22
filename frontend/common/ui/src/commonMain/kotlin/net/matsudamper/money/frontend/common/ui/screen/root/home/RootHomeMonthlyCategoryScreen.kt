@@ -157,7 +157,7 @@ public fun RootHomeMonthlyCategoryScreen(
 
             RootHomeMonthlyCategoryScreenUiState.LoadingState.Error -> {
                 LoadingErrorContent(
-                    modifier = Modifier,
+                    modifier = Modifier.padding(contentPadding),
                     onClickRetry = { /* TODO */ },
                 )
             }

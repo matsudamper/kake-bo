@@ -162,7 +162,8 @@ private fun MailContent(
         if (firstLoadingFinished.not()) {
             Box(
                 modifier = Modifier.fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(paddingValues)
+                    .padding(contentPadding),
                 contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()

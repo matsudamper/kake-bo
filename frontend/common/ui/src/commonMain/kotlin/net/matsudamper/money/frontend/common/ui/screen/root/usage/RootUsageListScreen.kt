@@ -224,9 +224,6 @@ private fun LoadedContent(
                 }
             }
         }
-        item {
-            Spacer(modifier = Modifier.heightIn(paddingValues.calculateBottomPadding()))
-        }
     }
 }
 
