@@ -141,8 +141,9 @@ public fun SettingMailCategoryFiltersScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         SettingScaffold(
+            contentPadding = contentPadding,
             title = {
                 Text("メールカテゴリフィルタ一覧")
             },

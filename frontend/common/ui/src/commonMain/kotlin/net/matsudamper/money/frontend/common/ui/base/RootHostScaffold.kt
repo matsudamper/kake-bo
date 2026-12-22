@@ -1,20 +1,20 @@
 package net.matsudamper.money.frontend.common.ui.base
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
@@ -23,16 +23,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ProvidableCompositionLocal
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import net.matsudamper.money.frontend.common.base.nav.EntryDecorator
-import net.matsudamper.money.frontend.common.base.nav.user.IScreenStructure
-import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructure
-import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
-import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
+import kotlin.math.roundToInt
+import net.matsudamper.money.frontend.common.ui.AppRoot
 import net.matsudamper.money.frontend.common.ui.LocalCustomColors
 import net.matsudamper.money.frontend.common.ui.LocalIsLargeScreen
 import net.matsudamper.money.frontend.common.ui.generated.resources.Res
@@ -44,80 +43,163 @@ import net.matsudamper.money.frontend.common.ui.lib.asWindowInsets
 import net.matsudamper.money.frontend.common.ui.rememberCustomFontFamily
 import org.jetbrains.compose.resources.painterResource
 
-public val LocalRootScaffoldPadding: ProvidableCompositionLocal<PaddingValues> =
-    staticCompositionLocalOf { PaddingValues(0.dp) }
+private enum class RootHostScaffoldSlot {
+    NavigationBar,
+    Content,
+}
 
-public fun rootHostScaffoldEntryDecorator(
-    navController: ScreenNavController,
-): EntryDecorator {
-    return EntryDecorator { structure, content ->
-        if (structure is ScreenStructure.Root) {
-            val windowInsets = WindowInsets.safeDrawing.asPaddingValues()
-            val scrollToTopHandler = remember { ScrollToTopHandler() }
-            val tab = structure.toRootScreenTab()
-            val onClickTab: (RootScreenTab) -> Unit = { clickedTab ->
-                if (clickedTab == tab) {
-                    if (scrollToTopHandler.requestScrollToTop().not()) {
-                        navController.navigate(clickedTab.toHomeScreenStructure())
-                    }
-                } else {
-                    navController.navigate(clickedTab.toHomeScreenStructure())
-                }
-            }
-            CompositionLocalProvider(LocalScrollToTopHandler provides scrollToTopHandler) {
-                RootHostScaffoldContent(
-                    currentScreen = tab,
-                    onClickTab = onClickTab,
-                    windowInsets = windowInsets,
-                    modifier = Modifier.fillMaxSize(),
-                ) { adjustedPadding ->
-                    CompositionLocalProvider(LocalRootScaffoldPadding provides adjustedPadding) {
-                        content()
-                    }
-                }
-            }
+@Composable
+private fun RootHostScaffoldLayout(
+    isLargeScreen: Boolean,
+    windowInsets: PaddingValues,
+    navigationBarVisibleFraction: () -> Float,
+    navigationBar: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    SubcomposeLayout(modifier) { constraints ->
+        val navigationBarPlaceables = subcompose(RootHostScaffoldSlot.NavigationBar, navigationBar)
+            .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val navigationBarStart = if (isLargeScreen) {
+            navigationBarPlaceables.maxOfOrNull { it.width } ?: 0
         } else {
-            content()
+            0
+        }
+        val navigationBarBottom = if (isLargeScreen) {
+            0
+        } else {
+            navigationBarPlaceables.maxOfOrNull { it.height } ?: 0
+        }
+        val contentPadding = PaddingValues(
+            start = windowInsets.calculateStartPadding(layoutDirection) + navigationBarStart.toDp(),
+            top = windowInsets.calculateTopPadding(),
+            end = windowInsets.calculateEndPadding(layoutDirection),
+            bottom = windowInsets.calculateBottomPadding() + navigationBarBottom.toDp(),
+        )
+        val contentPlaceables = subcompose(RootHostScaffoldSlot.Content) { content(contentPadding) }
+            .map { it.measure(constraints) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            contentPlaceables.forEach { it.place(0, 0) }
+            val visibleFraction = navigationBarVisibleFraction()
+            if (visibleFraction > 0f) {
+                navigationBarPlaceables.forEach { placeable ->
+                    if (isLargeScreen) {
+                        placeable.placeRelative(
+                            x = -(placeable.width * (1f - visibleFraction)).roundToInt(),
+                            y = 0,
+                        )
+                    } else {
+                        placeable.placeRelative(
+                            x = 0,
+                            y = constraints.maxHeight - (placeable.height * visibleFraction).roundToInt(),
+                        )
+                    }
+                }
+            }
         }
     }
 }
 
-private fun ScreenStructure.Root.toRootScreenTab(): RootScreenTab {
-    return when (this) {
-        is RootHomeScreenStructure -> RootScreenTab.Home
-        is ScreenStructure.Root.Add -> RootScreenTab.Add
-        is ScreenStructure.Root.Settings -> RootScreenTab.Settings
-        is ScreenStructure.Root.Usage -> RootScreenTab.List
-    }
-}
-
-private fun RootScreenTab.toHomeScreenStructure(): IScreenStructure {
-    return when (this) {
-        RootScreenTab.Home -> RootHomeScreenStructure.Home
-        RootScreenTab.List -> ScreenStructure.Root.Usage.Calendar()
-        RootScreenTab.Add -> ScreenStructure.Root.Add.Root
-        RootScreenTab.Settings -> ScreenStructure.Root.Settings.Root
-    }
-}
-
 @Composable
-private fun RootHostScaffoldContent(
-    currentScreen: RootScreenTab,
+internal fun RootHostScaffoldContent(
+    selectedTab: RootScreenTab,
     onClickTab: (RootScreenTab) -> Unit,
+    navigationBarVisibleFraction: () -> Float,
     windowInsets: PaddingValues,
     modifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    Column(modifier) {
-        Row(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-        ) {
-            if (LocalIsLargeScreen.current) {
-                NavigationRail(
-                    modifier = Modifier.padding(top = 8.dp),
+    val isLargeScreen = LocalIsLargeScreen.current
+    val contentSides = if (isLargeScreen) {
+        WindowInsetsSides.Top + WindowInsetsSides.End
+    } else {
+        WindowInsetsSides.Top + WindowInsetsSides.Horizontal
+    }
+    RootHostScaffoldLayout(
+        isLargeScreen = isLargeScreen,
+        windowInsets = windowInsets.asWindowInsets()
+            .only(contentSides)
+            .asPaddingValues(),
+        navigationBarVisibleFraction = navigationBarVisibleFraction,
+        modifier = modifier,
+        content = content,
+        navigationBar = {
+            if (isLargeScreen) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.background),
                 ) {
-                    NavigationRailItem(
-                        selected = currentScreen == RootScreenTab.Home,
+                    NavigationRail(
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) {
+                        NavigationRailItem(
+                            selected = selectedTab == RootScreenTab.Home,
+                            onClick = { onClickTab(RootScreenTab.Home) },
+                            icon = {
+                                Icon(painter = painterResource(Res.drawable.ic_home), contentDescription = null)
+                            },
+                            label = {
+                                Text(
+                                    "Home",
+                                    fontFamily = rememberCustomFontFamily(),
+                                )
+                            },
+                        )
+                        NavigationRailItem(
+                            selected = selectedTab == RootScreenTab.List,
+                            onClick = { onClickTab(RootScreenTab.List) },
+                            icon = {
+                                Icon(painter = painterResource(Res.drawable.ic_list), contentDescription = null)
+                            },
+                            label = {
+                                Text(
+                                    "一覧",
+                                    fontFamily = rememberCustomFontFamily(),
+                                )
+                            },
+                        )
+                        NavigationRailItem(
+                            selected = selectedTab == RootScreenTab.Add,
+                            onClick = { onClickTab(RootScreenTab.Add) },
+                            icon = {
+                                Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null)
+                            },
+                            label = {
+                                Text(
+                                    "追加",
+                                    fontFamily = rememberCustomFontFamily(),
+                                )
+                            },
+                        )
+                        NavigationRailItem(
+                            selected = selectedTab == RootScreenTab.Settings,
+                            onClick = { onClickTab(RootScreenTab.Settings) },
+                            icon = {
+                                Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = null)
+                            },
+                            label = {
+                                Text(
+                                    "設定",
+                                    fontFamily = rememberCustomFontFamily(),
+                                )
+                            },
+                        )
+                    }
+                    VerticalDivider(
+                        modifier = Modifier
+                            .width(1.dp)
+                            .fillMaxHeight(),
+                        color = LocalCustomColors.current.menuDividerColor,
+                    )
+                }
+            } else {
+                NavigationBar(
+                    windowInsets = windowInsets.asWindowInsets()
+                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                ) {
+                    NavigationBarItem(
+                        selected = selectedTab == RootScreenTab.Home,
                         onClick = { onClickTab(RootScreenTab.Home) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_home), contentDescription = null)
@@ -129,8 +211,8 @@ private fun RootHostScaffoldContent(
                             )
                         },
                     )
-                    NavigationRailItem(
-                        selected = currentScreen == RootScreenTab.List,
+                    NavigationBarItem(
+                        selected = selectedTab == RootScreenTab.List,
                         onClick = { onClickTab(RootScreenTab.List) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_list), contentDescription = null)
@@ -142,8 +224,8 @@ private fun RootHostScaffoldContent(
                             )
                         },
                     )
-                    NavigationRailItem(
-                        selected = currentScreen == RootScreenTab.Add,
+                    NavigationBarItem(
+                        selected = selectedTab == RootScreenTab.Add,
                         onClick = { onClickTab(RootScreenTab.Add) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null)
@@ -155,8 +237,8 @@ private fun RootHostScaffoldContent(
                             )
                         },
                     )
-                    NavigationRailItem(
-                        selected = currentScreen == RootScreenTab.Settings,
+                    NavigationBarItem(
+                        selected = selectedTab == RootScreenTab.Settings,
                         onClick = { onClickTab(RootScreenTab.Settings) },
                         icon = {
                             Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = null)
@@ -169,88 +251,50 @@ private fun RootHostScaffoldContent(
                         },
                     )
                 }
-                VerticalDivider(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .fillMaxHeight(),
-                    color = LocalCustomColors.current.menuDividerColor,
-                )
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            ) {
-                val contentSides = if (LocalIsLargeScreen.current) {
-                    WindowInsetsSides.Top + WindowInsetsSides.End
-                } else {
-                    WindowInsetsSides.Top + WindowInsetsSides.Horizontal
-                }
-                content(
-                    windowInsets.asWindowInsets()
-                        .only(contentSides)
-                        .asPaddingValues(),
-                )
-            }
+        },
+    )
+}
+
+@Preview
+@Composable
+private fun RootHostScaffoldBottomBarPreview() {
+    AppRoot(isDarkTheme = true) {
+        CompositionLocalProvider(LocalIsLargeScreen provides false) {
+            RootHostScaffoldPreviewContent()
         }
-        if (LocalIsLargeScreen.current.not()) {
-            NavigationBar(
-                windowInsets = windowInsets.asWindowInsets()
-                    .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
-            ) {
-                NavigationBarItem(
-                    selected = currentScreen == RootScreenTab.Home,
-                    onClick = { onClickTab(RootScreenTab.Home) },
-                    icon = {
-                        Icon(painter = painterResource(Res.drawable.ic_home), contentDescription = null)
-                    },
-                    label = {
-                        Text(
-                            "Home",
-                            fontFamily = rememberCustomFontFamily(),
-                        )
-                    },
-                )
-                NavigationBarItem(
-                    selected = currentScreen == RootScreenTab.List,
-                    onClick = { onClickTab(RootScreenTab.List) },
-                    icon = {
-                        Icon(painter = painterResource(Res.drawable.ic_list), contentDescription = null)
-                    },
-                    label = {
-                        Text(
-                            "一覧",
-                            fontFamily = rememberCustomFontFamily(),
-                        )
-                    },
-                )
-                NavigationBarItem(
-                    selected = currentScreen == RootScreenTab.Add,
-                    onClick = { onClickTab(RootScreenTab.Add) },
-                    icon = {
-                        Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null)
-                    },
-                    label = {
-                        Text(
-                            "追加",
-                            fontFamily = rememberCustomFontFamily(),
-                        )
-                    },
-                )
-                NavigationBarItem(
-                    selected = currentScreen == RootScreenTab.Settings,
-                    onClick = { onClickTab(RootScreenTab.Settings) },
-                    icon = {
-                        Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = null)
-                    },
-                    label = {
-                        Text(
-                            "設定",
-                            fontFamily = rememberCustomFontFamily(),
-                        )
-                    },
-                )
-            }
+    }
+}
+
+@Preview
+@Composable
+private fun RootHostScaffoldNavigationRailPreview() {
+    AppRoot(isDarkTheme = true) {
+        CompositionLocalProvider(LocalIsLargeScreen provides true) {
+            RootHostScaffoldPreviewContent()
+        }
+    }
+}
+
+@Composable
+private fun RootHostScaffoldPreviewContent() {
+    RootHostScaffoldContent(
+        selectedTab = RootScreenTab.List,
+        onClickTab = {},
+        navigationBarVisibleFraction = { 1f },
+        windowInsets = PaddingValues(0.dp),
+        modifier = Modifier.fillMaxSize(),
+    ) { contentPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Text(
+                modifier = Modifier.padding(16.dp),
+                text = "タブ画面",
+            )
         }
     }
 }

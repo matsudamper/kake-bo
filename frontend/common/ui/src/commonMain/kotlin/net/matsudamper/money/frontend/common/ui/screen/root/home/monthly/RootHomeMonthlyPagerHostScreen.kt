@@ -48,7 +48,7 @@ public fun RootHomeMonthlyPagerHostScreen(
         kakeboScaffoldListener = uiState.kakeboScaffoldListener,
         modifier = modifier,
         windowInsets = windowInsets,
-        content = {
+        content = { contentPadding ->
             val state = rememberPagerState(uiState.currentPage) { uiState.pages.size }
             LaunchedEffect(state, uiState.currentPage) {
                 if (state.currentPage != uiState.currentPage) {
@@ -83,7 +83,7 @@ public fun RootHomeMonthlyPagerHostScreen(
                 RootHomeMonthlyScreen(
                     modifier = Modifier,
                     uiState = uiStateProvider(item.navigation),
-                    windowInsets = windowInsets,
+                    contentPadding = contentPadding,
                 )
             }
         },

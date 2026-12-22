@@ -1,6 +1,7 @@
 package net.matsudamper.money.ui.root
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.BasicAlertDialog
@@ -41,7 +42,7 @@ import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 import net.matsudamper.money.frontend.common.di.LocalKoin
 import net.matsudamper.money.frontend.common.ui.base.KakeboScaffoldListener
 import net.matsudamper.money.frontend.common.ui.base.MySnackBarHost
-import net.matsudamper.money.frontend.common.ui.base.rootHostScaffoldEntryDecorator
+import net.matsudamper.money.frontend.common.ui.base.RootNavigationBarFrameStrategy
 import net.matsudamper.money.frontend.common.ui.screen.status.NotFoundScreen
 import net.matsudamper.money.frontend.common.ui.screen.status.ServerErrorScreen
 import net.matsudamper.money.frontend.common.ui.screen.status.ServerErrorScreenUiState
@@ -240,8 +241,11 @@ public fun Content(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     key(reloadCounter) {
+                        val rootNavigationBarFrameStrategy = remember(navController) {
+                            RootNavigationBarFrameStrategy(navController)
+                        }
                         val movableRoot = remember {
-                            movableContentOf { current: ScreenStructure.Root ->
+                            movableContentOf { current: ScreenStructure.Root, windowInsets: PaddingValues ->
                                 RootScreenContainer(
                                     current = current,
                                     navController = navController,
@@ -252,11 +256,12 @@ public fun Content(
                                     rootCoroutineScope = rootCoroutineScope,
                                     globalEventSender = globalEventSender,
                                     globalEvent = globalEvent,
+                                    windowInsets = windowInsets,
                                 )
                             }
                         }
-                        val scaffoldDecorators = remember(navController) {
-                            immutableListOf(rootHostScaffoldEntryDecorator(navController))
+                        val entryDecorators = remember(rootNavigationBarFrameStrategy) {
+                            immutableListOf(rootNavigationBarFrameStrategy.entryDecorator)
                         }
                         NavHost(
                             navController = navController,
@@ -265,107 +270,111 @@ public fun Content(
                                     onBack()
                                 }
                             },
-                            entryDecorators = scaffoldDecorators,
-                            entryProvider = entryProvider(
-                                fallback = { unknownScreen ->
-                                    when (unknownScreen) {
-                                        is ScreenStructure.Root -> {
-                                            NavEntry(
-                                                key = unknownScreen,
-                                                contentKey = ContentKeyWrapper(unknownScreen),
-                                            ) {
-                                                movableRoot(unknownScreen)
+                            entryDecorators = entryDecorators,
+                            frameStrategy = rootNavigationBarFrameStrategy,
+                            entryProvider = { framePadding ->
+                                val rootScreenPadding = rememberUpdatedState(framePadding)
+                                entryProvider(
+                                    fallback = { unknownScreen ->
+                                        when (unknownScreen) {
+                                            is ScreenStructure.Root -> {
+                                                NavEntry(
+                                                    key = unknownScreen,
+                                                    contentKey = ContentKeyWrapper(unknownScreen),
+                                                ) {
+                                                    movableRoot(unknownScreen, rootScreenPadding.value)
+                                                }
                                             }
+
+                                            else -> throw IllegalStateException("Unknown screen $unknownScreen")
                                         }
-
-                                        else -> throw IllegalStateException("Unknown screen $unknownScreen")
+                                    },
+                                ) {
+                                    addEntryProvider<ScreenStructure.Splash> {
+                                        SplashScreenContainer(
+                                            navController = navController,
+                                            onServerError = onServerError,
+                                        )
                                     }
-                                },
-                            ) {
-                                addEntryProvider<ScreenStructure.Splash> {
-                                    SplashScreenContainer(
-                                        navController = navController,
-                                        onServerError = onServerError,
-                                    )
-                                }
-                                addEntryProvider<ScreenStructure.Login> {
-                                    LoginScreenContainer(
-                                        navController = navController,
-                                        globalEventSender = globalEventSender,
-                                        windowInsets = paddingValues.value,
-                                    )
-                                }
-                                with(AdminEntryProvider) {
-                                    addProviders(
-                                        navController = navController,
-                                        globalEventSender = globalEventSender,
-                                        paddingValues = paddingValues,
-                                    )
-                                }
-                                addEntryProvider<ScreenStructure.NotFound> {
-                                    NotFoundScreen(
-                                        paddingValues = paddingValues.value,
-                                    )
-                                }
-                                addEntryProvider<ScreenStructure.AddMoneyUsage> { current ->
-                                    AddMoneyUsageScreenContainer(
-                                        rootCoroutineScope = rootCoroutineScope,
-                                        current = current,
-                                        viewModelEventHandlers = viewModelEventHandlers,
-                                        windowInsets = paddingValues.value,
-                                    )
-                                }
+                                    addEntryProvider<ScreenStructure.Login> {
+                                        LoginScreenContainer(
+                                            navController = navController,
+                                            globalEventSender = globalEventSender,
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
+                                    with(AdminEntryProvider) {
+                                        addProviders(
+                                            navController = navController,
+                                            globalEventSender = globalEventSender,
+                                            paddingValues = paddingValues,
+                                        )
+                                    }
+                                    addEntryProvider<ScreenStructure.NotFound> {
+                                        NotFoundScreen(
+                                            paddingValues = paddingValues.value,
+                                        )
+                                    }
+                                    addEntryProvider<ScreenStructure.AddMoneyUsage> { current ->
+                                        AddMoneyUsageScreenContainer(
+                                            rootCoroutineScope = rootCoroutineScope,
+                                            current = current,
+                                            viewModelEventHandlers = viewModelEventHandlers,
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
 
-                                addEntryProvider<ScreenStructure.ImportedMail> { current ->
-                                    ImportedMailScreenContainer(
-                                        current = current,
-                                        viewModelEventHandlers = viewModelEventHandlers,
-                                        windowInsets = paddingValues.value,
-                                    )
-                                }
+                                    addEntryProvider<ScreenStructure.ImportedMail> { current ->
+                                        ImportedMailScreenContainer(
+                                            current = current,
+                                            viewModelEventHandlers = viewModelEventHandlers,
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
 
-                                addEntryProvider<ScreenStructure.ImportedMailHTML> { current ->
-                                    ImportedMailHtmlContainer(
-                                        current = current,
-                                        viewModelEventHandlers = viewModelEventHandlers,
-                                        kakeboScaffoldListener = kakeboScaffoldListener,
-                                        windowInsets = paddingValues.value,
-                                    )
-                                }
+                                    addEntryProvider<ScreenStructure.ImportedMailHTML> { current ->
+                                        ImportedMailHtmlContainer(
+                                            current = current,
+                                            viewModelEventHandlers = viewModelEventHandlers,
+                                            kakeboScaffoldListener = kakeboScaffoldListener,
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
 
-                                addEntryProvider<ScreenStructure.ImportedMailPlain> { current ->
-                                    ImportedMailPlainScreenContainer(
-                                        screen = current,
-                                        viewModelEventHandlers = viewModelEventHandlers,
-                                        kakeboScaffoldListener = kakeboScaffoldListener,
-                                        windowInsets = paddingValues.value,
-                                    )
-                                }
+                                    addEntryProvider<ScreenStructure.ImportedMailPlain> { current ->
+                                        ImportedMailPlainScreenContainer(
+                                            screen = current,
+                                            viewModelEventHandlers = viewModelEventHandlers,
+                                            kakeboScaffoldListener = kakeboScaffoldListener,
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
 
-                                addEntryProvider<ScreenStructure.MoneyUsage> { current ->
-                                    MoneyUsageContainer(
-                                        screen = current,
-                                        viewModelEventHandlers = viewModelEventHandlers,
-                                        kakeboScaffoldListener = kakeboScaffoldListener,
-                                        windowInsets = paddingValues.value,
-                                    )
-                                }
+                                    addEntryProvider<ScreenStructure.MoneyUsage> { current ->
+                                        MoneyUsageContainer(
+                                            screen = current,
+                                            viewModelEventHandlers = viewModelEventHandlers,
+                                            kakeboScaffoldListener = kakeboScaffoldListener,
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
 
-                                addEntryProvider<ScreenStructure.NotificationUsageDetail> { current ->
-                                    NotificationUsageDetailScreenContainer(
-                                        current = current,
-                                        eventHandlerCollector = { viewModelEventHandlers.handleNotificationUsageDetail(it) },
-                                        windowInsets = paddingValues.value,
-                                    )
-                                }
+                                    addEntryProvider<ScreenStructure.NotificationUsageDetail> { current ->
+                                        NotificationUsageDetailScreenContainer(
+                                            current = current,
+                                            eventHandlerCollector = { viewModelEventHandlers.handleNotificationUsageDetail(it) },
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
 
-                                addEntryProvider<ScreenStructure.CalendarDateList> { current ->
-                                    CalendarDateListScreenContainer(
-                                        screen = current,
-                                        viewModelEventHandlers = viewModelEventHandlers,
-                                        kakeboScaffoldListener = kakeboScaffoldListener,
-                                        windowInsets = paddingValues.value,
-                                    )
+                                    addEntryProvider<ScreenStructure.CalendarDateList> { current ->
+                                        CalendarDateListScreenContainer(
+                                            screen = current,
+                                            viewModelEventHandlers = viewModelEventHandlers,
+                                            kakeboScaffoldListener = kakeboScaffoldListener,
+                                            windowInsets = paddingValues.value,
+                                        )
+                                    }
                                 }
                             },
                         )

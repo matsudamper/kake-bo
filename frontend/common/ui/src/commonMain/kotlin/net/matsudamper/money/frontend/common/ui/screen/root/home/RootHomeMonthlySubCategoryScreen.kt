@@ -71,25 +71,30 @@ public fun RootHomeMonthlySubCategoryScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         when (val loadingState = uiState.loadingState) {
             is RootHomeMonthlySubCategoryScreenUiState.LoadingState.Loaded -> {
                 LoadedContent(
                     modifier = Modifier.fillMaxWidth(),
                     loadingState = loadingState,
                     uiState = uiState,
+                    contentPadding = contentPadding,
                 )
             }
 
             RootHomeMonthlySubCategoryScreenUiState.LoadingState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
+                ) {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
             }
 
             RootHomeMonthlySubCategoryScreenUiState.LoadingState.Error -> {
                 LoadingErrorContent(
-                    modifier = Modifier,
+                    modifier = Modifier.padding(contentPadding),
                     onClickRetry = { /* TODO */ },
                 )
             }
@@ -101,6 +106,7 @@ public fun RootHomeMonthlySubCategoryScreen(
 private fun LoadedContent(
     loadingState: RootHomeMonthlySubCategoryScreenUiState.LoadingState.Loaded,
     uiState: RootHomeMonthlySubCategoryScreenUiState,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
@@ -119,7 +125,7 @@ private fun LoadedContent(
             modifier = Modifier.fillMaxSize(),
             state = lazyListState,
             contentPadding = PaddingValues(
-                bottom = 8.dp,
+                bottom = 8.dp + contentPadding.calculateBottomPadding(),
                 top = 8.dp,
                 start = 8.dp,
                 end = 8.dp,

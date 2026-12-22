@@ -120,8 +120,9 @@ public fun TimezoneSettingScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         SettingScaffold(
+            contentPadding = contentPadding,
             title = {
                 Text("タイムゾーン設定")
             },
