@@ -112,11 +112,13 @@ public fun PresetListScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         when (val state = uiState.loadingState) {
             is PresetListScreenUiState.LoadingState.Loading -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()
@@ -125,7 +127,9 @@ public fun PresetListScreen(
 
             is PresetListScreenUiState.LoadingState.Error -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -164,7 +168,9 @@ public fun PresetListScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = fabSize + fabPadding * 2),
+                            contentPadding = PaddingValues(
+                                bottom = contentPadding.calculateBottomPadding() + fabSize + fabPadding * 2,
+                            ),
                         ) {
                             items(state.items, key = { it.id }) { item ->
                                 var showMenu by remember { mutableStateOf(false) }
@@ -244,6 +250,7 @@ public fun PresetListScreen(
                         FloatingActionButton(
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
+                                .padding(contentPadding)
                                 .padding(
                                     end = windowInsets.calculateEndPadding(layoutDirection) + fabPadding,
                                     bottom = fabPadding,

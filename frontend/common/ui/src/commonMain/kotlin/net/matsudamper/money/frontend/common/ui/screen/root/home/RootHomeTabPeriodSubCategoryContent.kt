@@ -42,11 +42,12 @@ public fun RootHomeTabPeriodSubCategoryScreen(
     RootHomeTabScreenScaffold(
         kakeboScaffoldListener = uiState.kakeboScaffoldListener,
         modifier = modifier,
-        content = {
+        content = { contentPadding ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
+                    .padding(contentPadding)
                     .padding(horizontal = 24.dp),
             ) {
                 Spacer(modifier = Modifier.height(12.dp))

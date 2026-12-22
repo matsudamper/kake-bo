@@ -106,8 +106,9 @@ public fun AiSettingScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         SettingScaffold(
+            contentPadding = contentPadding,
             title = {
                 Text("AI設定")
             },

@@ -127,7 +127,7 @@ public data class RootHomeMonthlyScreenUiState(
 @Composable
 public fun RootHomeMonthlyScreen(
     uiState: RootHomeMonthlyScreenUiState,
-    windowInsets: PaddingValues,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(Unit) {
@@ -155,18 +155,23 @@ public fun RootHomeMonthlyScreen(
                     modifier = Modifier.fillMaxSize(),
                     loadingState = loadingState,
                     uiState = uiState,
+                    contentPadding = contentPadding,
                 )
             }
 
             RootHomeMonthlyScreenUiState.LoadingState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
+                ) {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
             }
 
             RootHomeMonthlyScreenUiState.LoadingState.Error -> {
                 LoadingErrorContent(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(contentPadding),
                     onClickRetry = {
                         // TODO
                     },
@@ -180,6 +185,7 @@ public fun RootHomeMonthlyScreen(
 private fun LoadedContent(
     loadingState: RootHomeMonthlyScreenUiState.LoadingState.Loaded,
     uiState: RootHomeMonthlyScreenUiState,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     val selectedImagesState: MutableState<ZoomableImageDialogImages?> = remember { mutableStateOf(null) }
@@ -199,7 +205,7 @@ private fun LoadedContent(
             modifier = Modifier.fillMaxSize(),
             state = lazyListState,
             contentPadding = PaddingValues(
-                bottom = 8.dp,
+                bottom = 8.dp + contentPadding.calculateBottomPadding(),
                 top = 8.dp,
                 start = 8.dp,
                 end = 8.dp,
@@ -431,7 +437,7 @@ private fun RootHomeMonthlyScreenPreviewContent(isDarkTheme: Boolean) {
                 currentSortType = SortSectionType.Date,
                 sortOrder = SortSectionOrder.Descending,
             ),
-            windowInsets = PaddingValues(),
+            contentPadding = PaddingValues(),
         )
     }
 }

@@ -95,7 +95,7 @@ public fun ImportedMailListScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         val lazyListState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
         val scrollToTopHandler = LocalScrollToTopHandler.current
@@ -136,6 +136,7 @@ public fun ImportedMailListScreen(
                     lazyListState = lazyListState,
                     refresh = uiState.event::refresh,
                     requestRefresh = { isRefreshing = it },
+                    contentPadding = contentPadding,
                 )
             }
 
@@ -145,7 +146,7 @@ public fun ImportedMailListScreen(
                     isRefreshing = false
                 }
                 Box(
-                    modifier = modifier,
+                    modifier = modifier.padding(contentPadding),
                 ) {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
@@ -166,6 +167,7 @@ private fun MainContent(
     moreLoading: () -> Unit,
     requestRefresh: (Boolean) -> Unit,
     refresh: () -> Unit,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -200,6 +202,7 @@ private fun MainContent(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = lazyListState,
+                    contentPadding = contentPadding,
                 ) {
                     items(uiState.listItems) { mail ->
                         SuggestUsageItem(

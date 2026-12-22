@@ -128,6 +128,7 @@ public fun RootUsageCalendarScreen(
     uiState: RootUsageCalendarScreenUiState,
     stickyHeaderState: StickyHeaderState,
     isCurrentPage: Boolean,
+    contentPadding: PaddingValues,
 ) {
     val density = LocalDensity.current
     LaunchedEffect(Unit) {
@@ -162,7 +163,7 @@ public fun RootUsageCalendarScreen(
                         receivesHeaderScroll = isCurrentPage,
                         contentPadding = PaddingValues(
                             top = 12.dp,
-                            bottom = with(density) { buttonSize.height.toDp() },
+                            bottom = contentPadding.calculateBottomPadding() + with(density) { buttonSize.height.toDp() },
                         ),
                     )
                 }
@@ -170,7 +171,9 @@ public fun RootUsageCalendarScreen(
                 is RootUsageCalendarScreenUiState.LoadingState.Loading -> {
                     LaunchedEffect(Unit) { isRefreshing = false }
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(contentPadding),
                     )
                 }
             }
@@ -382,6 +385,7 @@ private fun Preview(isDarkTheme: Boolean) {
     AppRoot(isDarkTheme = isDarkTheme) {
         Surface(color = MaterialTheme.colorScheme.background) {
             RootUsageCalendarScreen(
+                contentPadding = PaddingValues(),
                 modifier = Modifier.fillMaxSize(),
                 uiState = RootUsageCalendarScreenUiState(
                     event = object : RootUsageCalendarScreenUiState.Event {
