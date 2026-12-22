@@ -126,8 +126,9 @@ public fun SettingCategoriesScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             MainContent(
+                contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
                 uiState = uiState,
             )
@@ -139,8 +140,10 @@ public fun SettingCategoriesScreen(
 public fun MainContent(
     modifier: Modifier,
     uiState: SettingCategoriesScreenUiState,
+    contentPadding: PaddingValues,
 ) {
     SettingScaffold(
+        contentPadding = contentPadding,
         modifier = modifier.fillMaxSize(),
         title = {
             Text(
@@ -183,7 +186,7 @@ public fun MainContent(
                         contentPadding = PaddingValues(
                             start = paddingValues.calculateStartPadding(layoutDirection),
                             end = paddingValues.calculateEndPadding(layoutDirection),
-                            bottom = fabSize + (FabPadding * 2),
+                            bottom = paddingValues.calculateBottomPadding() + fabSize + (FabPadding * 2),
                         ),
                         state = lazyListState,
                     ) {

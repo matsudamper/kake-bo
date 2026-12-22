@@ -50,7 +50,7 @@ public fun UploadQueueDebugScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             Column(modifier = Modifier.fillMaxSize()) {
                 StatusFilterRow(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
@@ -58,7 +58,9 @@ public fun UploadQueueDebugScreen(
                 )
                 if (uiState.items.isEmpty()) {
                     Box(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(contentPadding),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text("一致はありません")
@@ -66,6 +68,7 @@ public fun UploadQueueDebugScreen(
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
+                        contentPadding = contentPadding,
                     ) {
                         itemsIndexed(
                             items = uiState.items,

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -201,7 +204,9 @@ public fun SettingCategoryScreen(
         when (val state = uiState.loadingState) {
             is SettingCategoryScreenUiState.LoadingState.Loading -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(windowInsets),
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()
@@ -262,12 +267,17 @@ private fun LoadedContent(
             )
 
             val lazyListState = rememberLazyListState()
+            val layoutDirection = LocalLayoutDirection.current
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
                 state = lazyListState,
-                contentPadding = PaddingValues(bottom = 88.dp),
+                contentPadding = PaddingValues(
+                    start = windowInsets.calculateStartPadding(layoutDirection),
+                    end = windowInsets.calculateEndPadding(layoutDirection),
+                    bottom = windowInsets.calculateBottomPadding() + 88.dp,
+                ),
             ) {
                 item {
                     SubCategoryHeader(
@@ -314,6 +324,7 @@ private fun LoadedContent(
             ExtendedFloatingActionButton(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
+                    .padding(windowInsets)
                     .padding(end = 16.dp, bottom = 16.dp),
                 onClick = { uiState.event.onClickAddSubCategory() },
                 icon = {
@@ -356,8 +367,13 @@ private fun HeroSection(
                 color = LocalContentColor.current,
             ),
         ) {
+            val layoutDirection = LocalLayoutDirection.current
             Column(
-                modifier = Modifier.padding(top = windowInsets.calculateTopPadding()),
+                modifier = Modifier.padding(
+                    start = windowInsets.calculateStartPadding(layoutDirection),
+                    top = windowInsets.calculateTopPadding(),
+                    end = windowInsets.calculateEndPadding(layoutDirection),
+                ),
             ) {
                 HeroTopBar(
                     modifier = Modifier

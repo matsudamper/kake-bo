@@ -159,7 +159,7 @@ public fun RootUsageHostScreen(
     uiState: RootUsageHostScreenUiState,
     windowInsets: PaddingValues,
     stickyHeaderState: StickyHeaderState,
-    content: @Composable () -> Unit,
+    content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
     if (uiState.textInputUiState != null) {
         FullScreenTextInput(
@@ -202,7 +202,7 @@ public fun RootUsageHostScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             Column {
                 Column(
                     modifier = Modifier.stickyHeader(stickyHeaderState),
@@ -265,7 +265,7 @@ public fun RootUsageHostScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                 }
-                content()
+                content(contentPadding)
             }
         },
     )
@@ -644,8 +644,9 @@ private fun ListPreview() {
             uiState = hostScreenUiState,
             windowInsets = PaddingValues(),
             stickyHeaderState = stickyHeaderState,
-        ) {
+        ) { contentPadding ->
             RootUsageListScreen(
+                contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
                 stickyHeaderState = stickyHeaderState,
                 uiState = RootUsageListScreenUiState(

@@ -113,7 +113,7 @@ public fun RootHomeTabPeriodScaffold(
         kakeboScaffoldListener = kakeboScaffoldListener,
         menu = menu,
         windowInsets = windowInsets,
-    ) {
+    ) { contentPadding ->
         var isRefreshing by rememberSaveable { mutableStateOf(false) }
         val refreshState = rememberPullToRefreshState()
         val coroutineScope = rememberCoroutineScope()
@@ -133,7 +133,9 @@ public fun RootHomeTabPeriodScaffold(
             when (uiState.loadingState) {
                 RootHomeTabPeriodAndCategoryUiState.LoadingState.Loading -> {
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(contentPadding),
                     )
                 }
 
@@ -164,6 +166,7 @@ public fun RootHomeTabPeriodScaffold(
                     Column(
                         modifier = Modifier
                             .verticalScroll(scrollState)
+                            .padding(contentPadding)
                             .padding(horizontal = if (LocalIsLargeScreen.current) 24.dp else 8.dp),
                     ) {
                         Spacer(modifier = Modifier.height(12.dp))

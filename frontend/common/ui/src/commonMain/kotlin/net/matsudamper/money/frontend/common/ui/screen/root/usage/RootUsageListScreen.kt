@@ -99,6 +99,7 @@ public fun RootUsageListScreen(
     modifier: Modifier = Modifier,
     uiState: RootUsageListScreenUiState,
     stickyHeaderState: StickyHeaderState,
+    contentPadding: PaddingValues,
 ) {
     LaunchedEffect(Unit) {
         uiState.event.onViewInitialized()
@@ -140,7 +141,7 @@ public fun RootUsageListScreen(
                     LoadedContent(
                         modifier = Modifier.fillMaxSize(),
                         uiState = uiState.loadingState,
-                        paddingValues = PaddingValues(),
+                        paddingValues = contentPadding,
                         lazyListState = lazyListState,
                         stickyHeaderState = stickyHeaderState,
                     )
@@ -151,7 +152,9 @@ public fun RootUsageListScreen(
                         isRefreshing = false
                     }
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(contentPadding),
                     )
                 }
             }
@@ -177,6 +180,7 @@ private fun LoadedContent(
         contentPadding = PaddingValues(
             start = paddingValues.calculateStartPadding(LayoutDirection.Ltr),
             end = paddingValues.calculateEndPadding(LayoutDirection.Ltr),
+            bottom = paddingValues.calculateBottomPadding(),
         ),
     ) {
         item {

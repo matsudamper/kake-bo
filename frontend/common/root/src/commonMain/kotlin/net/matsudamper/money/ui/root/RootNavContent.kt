@@ -97,15 +97,14 @@ internal fun RootNavContent(
     val usageHost = rememberSaveableStateHolder(SavedStateHolderKey.UsageHost)
     val currentWindowInsets by rememberUpdatedState(windowInsets)
     val usageRootScreen = remember {
-        movableContentOf { stickyHeaderState: StickyHeaderState, rootUiState: RootUsageHostScreenUiState, content: @Composable () -> Unit ->
+        movableContentOf { stickyHeaderState: StickyHeaderState, rootUiState: RootUsageHostScreenUiState, content: @Composable (PaddingValues) -> Unit ->
             RootUsageHostScreen(
                 modifier = Modifier.fillMaxSize(),
                 stickyHeaderState = stickyHeaderState,
                 uiState = rootUiState,
                 windowInsets = currentWindowInsets,
-            ) {
-                content()
-            }
+                content = content,
+            )
         }
     }
     val loginCheckUseCase = LocalGlobalEventHandlerLoginCheckUseCaseDelegate.current
@@ -278,8 +277,9 @@ internal fun RootNavContent(
                         usageRootScreen(
                             usageStickyHeaderState,
                             uiState.hostScreenUiState.copy(type = RootUsageHostScreenUiState.Type.Calendar),
-                        ) {
+                        ) { contentPadding ->
                             RootUsageCalendarPagerHostScreen(
+                                contentPadding = contentPadding,
                                 modifier = Modifier.fillMaxSize(),
                                 uiState = uiState,
                                 stickyHeaderState = usageStickyHeaderState,
@@ -299,8 +299,9 @@ internal fun RootNavContent(
                                     type = RootUsageHostScreenUiState.Type.List,
                                     header = RootUsageHostScreenUiState.Header.None,
                                 ),
-                            ) {
+                            ) { contentPadding ->
                                 RootUsageListScreen(
+                                    contentPadding = contentPadding,
                                     modifier = Modifier.fillMaxSize(),
                                     uiState = uiState,
                                     stickyHeaderState = usageStickyHeaderState,

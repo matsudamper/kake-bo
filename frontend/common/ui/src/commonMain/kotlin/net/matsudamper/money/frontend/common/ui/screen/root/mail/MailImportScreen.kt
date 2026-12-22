@@ -96,10 +96,11 @@ public fun MailImportScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         Box(modifier = Modifier.fillMaxSize()) {
             MailContent(
                 uiState = uiState,
+                contentPadding = contentPadding,
             )
 
             uiState.mailDeleteDialog?.let { mailDeleteDialog ->
@@ -112,7 +113,10 @@ public fun MailImportScreen(
 }
 
 @Composable
-private fun MailContent(uiState: ImportMailScreenUiState) {
+private fun MailContent(
+    uiState: ImportMailScreenUiState,
+    contentPadding: PaddingValues,
+) {
     val density = LocalDensity.current
     val firstLoadingFinished = remember(uiState.isLoading, uiState.mails) {
         uiState.mails.isNotEmpty() || uiState.isLoading.not()
@@ -124,7 +128,9 @@ private fun MailContent(uiState: ImportMailScreenUiState) {
         bottomBar = {
             if (firstLoadingFinished) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(contentPadding),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(

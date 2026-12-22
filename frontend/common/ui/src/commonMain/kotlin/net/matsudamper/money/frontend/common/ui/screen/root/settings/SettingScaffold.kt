@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 public fun SettingScaffold(
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
     title: (@Composable () -> Unit)? = null,
@@ -70,25 +71,29 @@ public fun SettingScaffold(
                     val max = 700.dp
                     val width = maxWidth
 
-                    val paddingValues = remember(max, width) {
+                    val horizontalPadding = remember(max, width) {
                         val padding = 8.dp
                         if (max > width) {
-                            PaddingValues(
-                                horizontal = settingHorizontalPadding + padding,
-                            )
+                            settingHorizontalPadding + padding
                         } else {
-                            PaddingValues(
-                                horizontal = (width - max) / 2 + (settingHorizontalPadding + padding),
-                            )
+                            (width - max) / 2 + (settingHorizontalPadding + padding)
                         }
                     }
-                    content(paddingValues)
+                    content(
+                        PaddingValues(
+                            start = horizontalPadding,
+                            end = horizontalPadding,
+                            bottom = contentPadding.calculateBottomPadding(),
+                        ),
+                    )
                 }
             }
         }
 
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding),
             contentAlignment = Alignment.BottomEnd,
         ) {
             fab()

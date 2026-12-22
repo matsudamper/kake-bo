@@ -206,8 +206,9 @@ public fun ApiSettingScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         SettingScaffold(
+            contentPadding = contentPadding,
             title = {
                 Text("API設定")
             },

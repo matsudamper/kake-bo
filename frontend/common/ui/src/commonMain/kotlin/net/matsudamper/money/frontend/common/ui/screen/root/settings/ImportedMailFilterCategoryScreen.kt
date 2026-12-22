@@ -281,8 +281,9 @@ public fun ImportedMailFilterCategoryScreen(
         },
         windowInsets = windowInsets,
         snackbarHostState = snackbarHostState,
-    ) {
+    ) { contentPadding ->
         SettingScaffold(
+            contentPadding = contentPadding,
             title = {
                 Text(
                     modifier = Modifier,
