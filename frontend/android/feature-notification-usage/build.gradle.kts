@@ -7,10 +7,10 @@ plugins {
 
 dependencies {
     implementation(projects.shared)
-    implementation(projects.shared.featureCategoryFilter)
     implementation(projects.frontend.common.base)
     implementation(projects.frontend.common.graphql)
     implementation(projects.frontend.common.navigation)
+    implementation(projects.frontend.common.usecase)
     implementation(projects.frontend.common.viewmodel)
 
     implementation(libs.kotlin.coroutines.core)

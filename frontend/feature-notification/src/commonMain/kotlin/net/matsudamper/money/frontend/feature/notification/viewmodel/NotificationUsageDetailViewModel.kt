@@ -9,15 +9,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.fetchPolicy
-import net.matsudamper.money.categoryfilter.CategoryFilter
-import net.matsudamper.money.categoryfilter.CategoryFilterDataSourceType
-import net.matsudamper.money.categoryfilter.CategoryFilterMatcher
-import net.matsudamper.money.categoryfilter.CategoryFilterMatcherType
-import net.matsudamper.money.categoryfilter.CategoryFilterOperator
-import net.matsudamper.money.categoryfilter.evaluateCategoryFilters
 import net.matsudamper.money.element.MoneyUsageId
 import net.matsudamper.money.element.MoneyUsageSubCategoryId
 import net.matsudamper.money.frontend.common.base.Logger
@@ -28,6 +21,7 @@ import net.matsudamper.money.frontend.common.base.notification.NotificationUsage
 import net.matsudamper.money.frontend.common.base.notification.NotificationUsageRecord
 import net.matsudamper.money.frontend.common.base.notification.NotificationUsageRepository
 import net.matsudamper.money.frontend.common.base.runCatchingWithoutCancel
+import net.matsudamper.money.frontend.common.usecase.FindNotificationUsageSubCategoryUseCase
 import net.matsudamper.money.frontend.common.viewmodel.CommonViewModel
 import net.matsudamper.money.frontend.common.viewmodel.lib.EventHandler
 import net.matsudamper.money.frontend.common.viewmodel.lib.EventSender
@@ -35,13 +29,7 @@ import net.matsudamper.money.frontend.common.viewmodel.lib.Formatter
 import net.matsudamper.money.frontend.feature.notification.ui.NotificationUsageDetailScreenUiState
 import net.matsudamper.money.frontend.graphql.GraphqlClient
 import net.matsudamper.money.frontend.graphql.MoneyUsageScreenQuery
-import net.matsudamper.money.frontend.graphql.NotificationUsageCategoryFiltersQuery
 import net.matsudamper.money.frontend.graphql.fragment.MoneyUsageScreenMoneyUsage
-import net.matsudamper.money.frontend.graphql.type.ImportedMailCategoryFilterDataSourceType
-import net.matsudamper.money.frontend.graphql.type.ImportedMailCategoryFilterMatcherType
-import net.matsudamper.money.frontend.graphql.type.ImportedMailCategoryFiltersQuery
-import net.matsudamper.money.frontend.graphql.type.ImportedMailCategoryFiltersSortType
-import net.matsudamper.money.frontend.graphql.type.ImportedMailFilterCategoryConditionOperator
 
 private const val TAG = "NotificationUsageDetailViewModel"
 
@@ -51,6 +39,8 @@ public class NotificationUsageDetailViewModel(
     private val repository: NotificationUsageRepository,
     private val graphqlClient: GraphqlClient,
 ) : CommonViewModel(scopedObjectFeature) {
+    private val findSubCategoryUseCase = FindNotificationUsageSubCategoryUseCase(graphqlClient = graphqlClient)
+
     private val eventSender = EventSender<Event>()
     public val eventHandler: EventHandler<Event> = eventSender.asHandler()
 
@@ -138,58 +128,16 @@ public class NotificationUsageDetailViewModel(
     private suspend fun fetchMatchedSubCategory(matched: NotificationUsageMatchedRecord?) {
         if (matched == null) return
 
-        val response = runCatchingWithoutCancel {
-            graphqlClient.apolloClient
-                .query(
-                    NotificationUsageCategoryFiltersQuery(
-                        query = ImportedMailCategoryFiltersQuery(
-                            size = Optional.present(1000),
-                            isAsc = true,
-                            sortType = Optional.present(ImportedMailCategoryFiltersSortType.ORDER_NUMBER),
-                        ),
-                    ),
-                )
-                .execute()
-        }.onFailure {
-            Logger.e(TAG, it)
-        }.getOrNull() ?: return
-
-        val nodes = response.data?.user?.importedMailCategoryFilters?.nodes.orEmpty()
-        val filters = nodes.map { node ->
-            CategoryFilter(
-                orderNumber = node.orderNumber,
-                operator = node.operator.toShared(),
-                matchExpression = node.matchExpression,
-                subCategoryId = node.subCategory?.id,
-                matchers = node.matchers.orEmpty().map { matcher ->
-                    CategoryFilterMatcher(
-                        matcherKey = matcher.matcherKey,
-                        text = matcher.text,
-                        dataSourceType = matcher.dataSourceType.toShared(),
-                        matcherType = matcher.matcherType.toShared(),
-                    )
-                },
-            )
-        }
-
-        val subCategoryId = evaluateCategoryFilters(filters) { dataSourceType ->
-            when (dataSourceType) {
-                CategoryFilterDataSourceType.Title -> matched.draft.title
-                CategoryFilterDataSourceType.ServiceName -> matched.filterDefinition.title
-                else -> null
-            }
-        }
-
-        if (subCategoryId == null) return
-
-        val matchedNode = nodes.firstOrNull { it.subCategory?.id == subCategoryId }
-        val subCategory = matchedNode?.subCategory ?: return
+        val subCategory = findSubCategoryUseCase.find(
+            title = matched.draft.title,
+            serviceName = matched.filterDefinition.title,
+        ) ?: return
 
         viewModelStateFlow.update { viewModelState ->
             viewModelState.copy(
                 matchedSubCategory = MatchedSubCategory(
-                    subCategoryId = subCategoryId,
-                    displayName = "${subCategory.category.name} / ${subCategory.name}",
+                    subCategoryId = subCategory.id,
+                    displayName = "${subCategory.categoryName} / ${subCategory.name}",
                 ),
             )
         }
@@ -361,36 +309,6 @@ public class NotificationUsageDetailViewModel(
     private fun toLocalDateTime(epochMillis: Long): kotlinx.datetime.LocalDateTime {
         return Instant.fromEpochMilliseconds(epochMillis)
             .toLocalDateTime(TimeZone.currentSystemDefault())
-    }
-
-    private fun ImportedMailFilterCategoryConditionOperator.toShared(): CategoryFilterOperator {
-        return when (this) {
-            ImportedMailFilterCategoryConditionOperator.AND -> CategoryFilterOperator.AND
-            ImportedMailFilterCategoryConditionOperator.OR -> CategoryFilterOperator.OR
-            ImportedMailFilterCategoryConditionOperator.UNKNOWN__ -> CategoryFilterOperator.AND
-        }
-    }
-
-    private fun ImportedMailCategoryFilterDataSourceType.toShared(): CategoryFilterDataSourceType {
-        return when (this) {
-            ImportedMailCategoryFilterDataSourceType.MailTitle -> CategoryFilterDataSourceType.MailTitle
-            ImportedMailCategoryFilterDataSourceType.MailFrom -> CategoryFilterDataSourceType.MailFrom
-            ImportedMailCategoryFilterDataSourceType.MailHtml -> CategoryFilterDataSourceType.MailHtml
-            ImportedMailCategoryFilterDataSourceType.MailPlain -> CategoryFilterDataSourceType.MailPlain
-            ImportedMailCategoryFilterDataSourceType.Title -> CategoryFilterDataSourceType.Title
-            ImportedMailCategoryFilterDataSourceType.ServiceName -> CategoryFilterDataSourceType.ServiceName
-            ImportedMailCategoryFilterDataSourceType.UNKNOWN__ -> CategoryFilterDataSourceType.Title
-        }
-    }
-
-    private fun ImportedMailCategoryFilterMatcherType.toShared(): CategoryFilterMatcherType {
-        return when (this) {
-            ImportedMailCategoryFilterMatcherType.Include -> CategoryFilterMatcherType.Include
-            ImportedMailCategoryFilterMatcherType.NotInclude -> CategoryFilterMatcherType.NotInclude
-            ImportedMailCategoryFilterMatcherType.Equal -> CategoryFilterMatcherType.Equal
-            ImportedMailCategoryFilterMatcherType.NotEqual -> CategoryFilterMatcherType.NotEqual
-            ImportedMailCategoryFilterMatcherType.UNKNOWN__ -> CategoryFilterMatcherType.Include
-        }
     }
 
     public interface Event {
