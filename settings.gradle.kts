@@ -57,8 +57,26 @@ pluginManagement {
                 includeGroupAndSubgroups("net.matsudamper")
             }
         }
-        google()
-        gradlePluginPortal()
+        google {
+            content {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google.android")
+                includeGroupAndSubgroups("com.google.testing.platform")
+            }
+        }
+        gradlePluginPortal {
+            content {
+                includeGroup("org.gradle.toolchains")
+                includeGroup("org.gradle.toolchains.foojay-resolver-convention")
+                includeGroup("com.github.burrunan.s3-build-cache")
+                includeGroup("org.jlleitschuh.gradle")
+                includeGroup("org.jlleitschuh.gradle.ktlint")
+                includeModule("com.google.protobuf", "com.google.protobuf.gradle.plugin")
+                includeModule("io.kotest", "io.kotest.gradle.plugin")
+                includeModule("io.kotest", "kotest-framework-plugin-gradle")
+            }
+        }
         mavenCentral()
     }
 }
@@ -85,7 +103,14 @@ buildCache {
 
 dependencyResolutionManagement {
     repositories {
-        google()
+        google {
+            content {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google.android")
+                includeGroupAndSubgroups("com.google.testing.platform")
+            }
+        }
         mavenCentral()
     }
 }

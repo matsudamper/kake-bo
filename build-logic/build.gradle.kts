@@ -8,9 +8,21 @@ plugins {
 group = "net.matsudamper.money.buildlogic"
 
 repositories {
-    google()
+    google {
+        content {
+            includeGroupAndSubgroups("androidx")
+            includeGroupAndSubgroups("com.android")
+            includeGroupAndSubgroups("com.google.android")
+            includeGroupAndSubgroups("com.google.testing.platform")
+        }
+    }
+    gradlePluginPortal {
+        content {
+            includeGroup("org.gradle.kotlin")
+            includeGroup("org.gradle.kotlin.kotlin-dsl")
+        }
+    }
     mavenCentral()
-    gradlePluginPortal()
 }
 
 tasks.withType<KotlinCompile>().configureEach {

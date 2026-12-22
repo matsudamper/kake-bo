@@ -2,7 +2,15 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     repositories {
-        gradlePluginPortal()
+        gradlePluginPortal {
+            content {
+                includeGroup("org.gradle.toolchains")
+                includeGroup("org.gradle.toolchains.foojay-resolver-convention")
+                includeGroup("org.gradle.kotlin")
+                includeGroup("org.gradle.kotlin.kotlin-dsl")
+            }
+        }
+        mavenCentral()
     }
 }
 
@@ -12,7 +20,14 @@ plugins {
 
 dependencyResolutionManagement {
     repositories {
-        google()
+        google {
+            content {
+                includeGroupAndSubgroups("androidx")
+                includeGroupAndSubgroups("com.android")
+                includeGroupAndSubgroups("com.google.android")
+                includeGroupAndSubgroups("com.google.testing.platform")
+            }
+        }
         mavenCentral()
     }
     versionCatalogs {
