@@ -59,8 +59,9 @@ public fun TextFieldTestScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             SettingScaffold(
+                contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
                 title = {
                     Text(text = "TextFieldテスト")
@@ -69,8 +70,8 @@ public fun TextFieldTestScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState())
+                        .padding(paddingValues),
                 ) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("TextField2 (BasicTextField)")

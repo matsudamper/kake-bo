@@ -127,6 +127,8 @@ public fun RootUsageCalendarScreen(
     modifier: Modifier = Modifier,
     uiState: RootUsageCalendarScreenUiState,
     stickyHeaderState: StickyHeaderState,
+    isCurrentPage: Boolean,
+    contentPadding: PaddingValues,
 ) {
     val density = LocalDensity.current
     LaunchedEffect(Unit) {
@@ -158,9 +160,10 @@ public fun RootUsageCalendarScreen(
                         uiState = uiState.loadingState,
                         state = lazyListState,
                         stickyHeaderState = stickyHeaderState,
+                        receivesHeaderScroll = isCurrentPage,
                         contentPadding = PaddingValues(
                             top = 12.dp,
-                            bottom = with(density) { buttonSize.height.toDp() },
+                            bottom = contentPadding.calculateBottomPadding() + with(density) { buttonSize.height.toDp() },
                         ),
                     )
                 }
@@ -168,7 +171,9 @@ public fun RootUsageCalendarScreen(
                 is RootUsageCalendarScreenUiState.LoadingState.Loading -> {
                     LaunchedEffect(Unit) { isRefreshing = false }
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.Center),
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(contentPadding),
                     )
                 }
             }
@@ -182,6 +187,7 @@ private fun LoadedContent(
     uiState: RootUsageCalendarScreenUiState.LoadingState.Loaded,
     state: LazyListState,
     stickyHeaderState: StickyHeaderState,
+    receivesHeaderScroll: Boolean,
     contentPadding: PaddingValues,
 ) {
     val weeks = remember(uiState.calendarCells) {
@@ -191,6 +197,7 @@ private fun LoadedContent(
         modifier = modifier.stickyHeaderScrollable(
             state = stickyHeaderState,
             listState = state,
+            receivesHeaderScroll = receivesHeaderScroll,
         ),
         state = state,
         contentPadding = contentPadding,
@@ -378,6 +385,7 @@ private fun Preview(isDarkTheme: Boolean) {
     AppRoot(isDarkTheme = isDarkTheme) {
         Surface(color = MaterialTheme.colorScheme.background) {
             RootUsageCalendarScreen(
+                contentPadding = PaddingValues(),
                 modifier = Modifier.fillMaxSize(),
                 uiState = RootUsageCalendarScreenUiState(
                     event = object : RootUsageCalendarScreenUiState.Event {
@@ -392,6 +400,7 @@ private fun Preview(isDarkTheme: Boolean) {
                     ),
                 ),
                 stickyHeaderState = StickyHeaderState(enterAlways = false),
+                isCurrentPage = true,
             )
         }
     }

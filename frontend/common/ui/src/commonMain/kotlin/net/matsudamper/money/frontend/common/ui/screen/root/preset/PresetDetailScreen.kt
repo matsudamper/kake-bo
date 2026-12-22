@@ -112,8 +112,9 @@ public fun PresetDetailScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         SettingScaffold(
+            contentPadding = contentPadding,
             modifier = Modifier.fillMaxSize(),
             title = {
                 Text(text = "プリセット詳細")
@@ -146,9 +147,7 @@ public fun PresetDetailScreen(
                     val coroutineScope = rememberCoroutineScope()
                     @OptIn(ExperimentalMaterial3Api::class)
                     KakeBoPullToRefreshBox(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(paddingValues),
+                        modifier = Modifier.fillMaxSize(),
                         state = refreshState,
                         isRefreshing = isRefreshing,
                         onRefresh = {
@@ -162,7 +161,8 @@ public fun PresetDetailScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .verticalScroll(rememberScrollState()),
+                                .verticalScroll(rememberScrollState())
+                                .padding(paddingValues),
                         ) {
                             SettingItem(
                                 title = "プリセット名",

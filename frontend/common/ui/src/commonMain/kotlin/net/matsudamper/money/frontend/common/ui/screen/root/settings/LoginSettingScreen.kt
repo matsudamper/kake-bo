@@ -214,18 +214,21 @@ public fun LoginSettingScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         when (uiState.loadingState) {
             is LoginSettingScreenUiState.LoadingState.Loaded -> {
                 LoadedContent(
                     uiState = uiState.loadingState,
                     event = uiState.event,
+                    contentPadding = contentPadding,
                 )
             }
 
             is LoginSettingScreenUiState.LoadingState.Loading -> {
                 Box(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator(
@@ -236,7 +239,9 @@ public fun LoginSettingScreen(
 
             is LoginSettingScreenUiState.LoadingState.Error -> {
                 LoadingErrorContent(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding),
                     onClickRetry = { uiState.event.onClickRetry() },
                 )
             }
@@ -254,18 +259,21 @@ private enum class LoginSettingTab {
 private fun LoadedContent(
     uiState: LoginSettingScreenUiState.LoadingState.Loaded,
     event: LoginSettingScreenUiState.Event,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     if (LocalIsLargeScreen.current) {
         TabletLoadedContent(
             uiState = uiState,
             event = event,
+            contentPadding = contentPadding,
             modifier = modifier,
         )
     } else {
         PhoneLoadedContent(
             uiState = uiState,
             event = event,
+            contentPadding = contentPadding,
             modifier = modifier,
         )
     }
@@ -275,6 +283,7 @@ private fun LoadedContent(
 private fun PhoneLoadedContent(
     uiState: LoginSettingScreenUiState.LoadingState.Loaded,
     event: LoginSettingScreenUiState.Event,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -294,7 +303,7 @@ private fun PhoneLoadedContent(
                 start = horizontalPadding,
                 end = horizontalPadding,
                 top = 16.dp,
-                bottom = 24.dp,
+                bottom = 24.dp + contentPadding.calculateBottomPadding(),
             ),
         ) {
             item {
@@ -344,10 +353,15 @@ private fun PhoneLoadedContent(
 private fun TabletLoadedContent(
     uiState: LoginSettingScreenUiState.LoadingState.Loaded,
     event: LoginSettingScreenUiState.Event,
+    contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
     var selectedTab by remember { mutableStateOf(LoginSettingTab.SecurityKey) }
-    Row(modifier = modifier.fillMaxSize()) {
+    Row(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(contentPadding),
+    ) {
         Column(
             modifier = Modifier
                 .width(320.dp)

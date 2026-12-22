@@ -1,6 +1,7 @@
 package net.matsudamper.money.frontend.common.ui.screen.root.usage
 
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -42,6 +43,7 @@ public fun RootUsageCalendarPagerHostScreen(
     uiStateProvider: @Composable (ScreenStructure.Root.Usage.Calendar) -> RootUsageCalendarScreenUiState,
     modifier: Modifier = Modifier,
     stickyHeaderState: StickyHeaderState,
+    contentPadding: PaddingValues,
 ) {
     val currentPage = uiState.currentPage
     if (currentPage != null) {
@@ -80,6 +82,8 @@ public fun RootUsageCalendarPagerHostScreen(
                 modifier = Modifier.fillMaxSize(),
                 uiState = uiStateProvider(item.navigation),
                 stickyHeaderState = stickyHeaderState,
+                isCurrentPage = index == state.currentPage,
+                contentPadding = contentPadding,
             )
         }
     }

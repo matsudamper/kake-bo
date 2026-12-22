@@ -14,6 +14,8 @@ public interface ScreenNavController {
 
     public val canGoBack: Boolean
 
+    public val backDestinationEntry: IScreenStructure?
+
     public fun back()
 
     /**

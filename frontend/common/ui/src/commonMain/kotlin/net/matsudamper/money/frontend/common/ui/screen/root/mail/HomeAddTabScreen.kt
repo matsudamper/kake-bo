@@ -87,14 +87,16 @@ public fun HomeAddTabScreen(
                 windowInsets = windowInsets,
             )
         },
-    ) {
+    ) { contentPadding ->
         BoxWithConstraints {
             val padding = ((maxWidth - 600.dp) / 2).coerceAtLeast(0.dp)
             LazyVerticalGrid(
                 modifier = Modifier,
                 columns = GridCells.Fixed(3),
                 contentPadding = PaddingValues(
-                    horizontal = padding,
+                    start = padding,
+                    end = padding,
+                    bottom = contentPadding.calculateBottomPadding(),
                 ),
             ) {
                 items(

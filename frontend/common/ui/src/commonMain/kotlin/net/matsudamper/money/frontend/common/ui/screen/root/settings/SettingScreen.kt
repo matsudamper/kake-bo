@@ -90,8 +90,9 @@ public fun SettingRootScreen(
                 windowInsets = windowInsets,
             )
         },
-        content = {
+        content = { contentPadding ->
             SettingScaffold(
+                contentPadding = contentPadding,
                 modifier = Modifier.fillMaxSize(),
             ) { paddingValues ->
                 MainContent(
@@ -131,8 +132,8 @@ private fun MainContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(contentPadding)
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(contentPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(modifier = Modifier.height(24.dp))
