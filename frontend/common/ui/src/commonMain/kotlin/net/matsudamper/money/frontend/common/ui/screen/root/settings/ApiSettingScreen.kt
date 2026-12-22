@@ -38,8 +38,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import net.matsudamper.money.frontend.common.ui.AppRoot
 import net.matsudamper.money.frontend.common.ui.base.KakeBoTopAppBar
 import net.matsudamper.money.frontend.common.ui.base.KakeboScaffoldListener
 import net.matsudamper.money.frontend.common.ui.base.RootScreenScaffold
@@ -279,15 +281,13 @@ private fun Content(
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(
-                start = paddingValues.calculateStartPadding(LocalLayoutDirection.current),
-                end = paddingValues.calculateEndPadding(LocalLayoutDirection.current),
                 bottom = paddingValues.calculateBottomPadding(),
             ),
         ) {
             items(uiState.tokens) { token ->
                 Card(
                     modifier = Modifier.fillMaxWidth()
-                        .padding(8.dp),
+                        .padding(vertical = 8.dp),
                 ) {
                     Row(
                         modifier = Modifier.padding(8.dp),
@@ -310,5 +310,49 @@ private fun Content(
                 }
             }
         }
+    }
+}
+
+@Composable
+@Preview
+private fun ApiSettingScreenPreview() {
+    AppRoot {
+        ApiSettingScreen(
+            uiState = ApiSettingScreenUiState(
+                loadingState = ApiSettingScreenUiState.LoadingState.Loaded(
+                    tokens = listOf(
+                        ApiSettingScreenUiState.Token(
+                            name = "サンプルAPIトークン1",
+                            expiresAt = "2027-01-01 00:00",
+                            event = object : ApiSettingScreenUiState.Token.Event {
+                                override fun onClickDelete() {}
+                            },
+                        ),
+                        ApiSettingScreenUiState.Token(
+                            name = "サンプルAPIトークン2",
+                            expiresAt = "2027-06-30 23:59",
+                            event = object : ApiSettingScreenUiState.Token.Event {
+                                override fun onClickDelete() {}
+                            },
+                        ),
+                    ),
+                    event = object : ApiSettingScreenUiState.LoadedEvent {
+                        override fun onClickAddToken() {}
+                    },
+                ),
+                addDialog = null,
+                addTokenResult = null,
+                event = object : ApiSettingScreenUiState.Event {
+                    override fun onClickBack() {}
+                    override suspend fun onViewInitialized() {}
+                    override fun onClickReloadButton() {}
+                },
+                kakeboScaffoldListener = object : KakeboScaffoldListener {
+                    override fun onClickTitle() {}
+                },
+            ),
+            snackbarHostState = remember { SnackbarHostState() },
+            windowInsets = PaddingValues(0.dp),
+        )
     }
 }
