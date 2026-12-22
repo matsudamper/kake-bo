@@ -1,12 +1,9 @@
 package net.matsudamper.money.categoryfilter.matchexpression
 
 /**
- * 優先順位は `!` > `AND` > `OR`。二項演算子は左結合
+ * 優先順位は `!` > `AND` > `OR`
  */
-object MatchExpressionParser {
-    /** 括弧と `!` の入れ子の上限。解析と評価が再帰するため、スタックを使い切らないように制限する */
-    const val MAX_NESTING_DEPTH: Int = 100
-
+internal object MatchExpressionParser {
     fun parse(source: String, tokens: List<MatchExpressionToken>): MatchExpressionParseResult {
         if (tokens.isEmpty()) {
             return MatchExpressionParseResult.Failure(
@@ -31,64 +28,50 @@ object MatchExpressionParser {
         private val tokens: List<MatchExpressionToken>,
     ) {
         private var position = 0
-        private var nestingDepth = 0
 
         fun readAll(): MatchExpression {
-            val expression = readOr()
+            val expression = readOr(nestingDepth = 0)
             val remaining = tokens.getOrNull(position)
             if (remaining != null) {
-                throw ParseException(createError(MatchExpressionError.Type.UnexpectedToken, remaining.range))
+                throw createException(MatchExpressionError.Type.UnexpectedToken, remaining)
             }
             return expression
         }
 
-        private fun readOr(): MatchExpression {
-            val operands = mutableListOf(readAnd())
-            while (tokens.getOrNull(position) is MatchExpressionToken.Or) {
-                position++
-                operands.add(readAnd())
+        private fun readOr(nestingDepth: Int): MatchExpression {
+            val operands = buildList {
+                add(readAnd(nestingDepth))
+                while (tokens.getOrNull(position) is MatchExpressionToken.Or) {
+                    position++
+                    add(readAnd(nestingDepth))
+                }
             }
             return operands.singleOrNull() ?: MatchExpression.Or(operands)
         }
 
-        private fun readAnd(): MatchExpression {
-            val operands = mutableListOf(readUnary())
-            while (tokens.getOrNull(position) is MatchExpressionToken.And) {
-                position++
-                operands.add(readUnary())
+        private fun readAnd(nestingDepth: Int): MatchExpression {
+            val operands = buildList {
+                add(readUnary(nestingDepth))
+                while (tokens.getOrNull(position) is MatchExpressionToken.And) {
+                    position++
+                    add(readUnary(nestingDepth))
+                }
             }
             return operands.singleOrNull() ?: MatchExpression.And(operands)
         }
 
-        private fun readUnary(): MatchExpression {
+        private fun readUnary(nestingDepth: Int): MatchExpression {
             val token = tokens.getOrNull(position)
-            return if (token is MatchExpressionToken.Not) {
-                position++
-                nested(token) { MatchExpression.Not(readUnary()) }
-            } else {
-                readPrimary()
-            }
-        }
-
-        private fun <T> nested(token: MatchExpressionToken, block: () -> T): T {
-            nestingDepth++
-            if (nestingDepth > MAX_NESTING_DEPTH) {
-                throw ParseException(createError(MatchExpressionError.Type.TooDeepNesting, token.range))
-            }
-            return block().also { nestingDepth-- }
-        }
-
-        private fun readPrimary(): MatchExpression {
-            val token = tokens.getOrNull(position)
-                ?: throw ParseException(createError(MatchExpressionError.Type.MissingOperand, tokens.last().range))
+                ?: throw createException(MatchExpressionError.Type.MissingOperand, tokens.last())
             position++
             return when (token) {
                 is MatchExpressionToken.MatcherKey -> MatchExpression.MatcherReference(token.key)
                 is MatchExpressionToken.Literal -> MatchExpression.Literal(token.value)
-                is MatchExpressionToken.LeftParenthesis -> nested(token) {
-                    val expression = readOr()
+                is MatchExpressionToken.Not -> MatchExpression.Not(readUnary(nextNestingDepth(nestingDepth, token)))
+                is MatchExpressionToken.LeftParenthesis -> {
+                    val expression = readOr(nextNestingDepth(nestingDepth, token))
                     if (tokens.getOrNull(position) !is MatchExpressionToken.RightParenthesis) {
-                        throw ParseException(createError(MatchExpressionError.Type.MissingClosingParenthesis, token.range))
+                        throw createException(MatchExpressionError.Type.MissingClosingParenthesis, token)
                     }
                     position++
                     expression
@@ -96,17 +79,25 @@ object MatchExpressionParser {
 
                 is MatchExpressionToken.And,
                 is MatchExpressionToken.Or,
-                is MatchExpressionToken.Not,
                 is MatchExpressionToken.RightParenthesis,
-                -> throw ParseException(createError(MatchExpressionError.Type.UnexpectedToken, token.range))
+                -> throw createException(MatchExpressionError.Type.UnexpectedToken, token)
             }
         }
 
-        private fun createError(type: MatchExpressionError.Type, range: IntRange): MatchExpressionError {
-            return MatchExpressionError(
-                type = type,
-                range = range,
-                text = source.substring(range),
+        private fun nextNestingDepth(nestingDepth: Int, token: MatchExpressionToken): Int {
+            if (nestingDepth >= MatchExpressionAnalyzer.MAX_NESTING_DEPTH) {
+                throw createException(MatchExpressionError.Type.TooDeepNesting, token)
+            }
+            return nestingDepth + 1
+        }
+
+        private fun createException(type: MatchExpressionError.Type, token: MatchExpressionToken): ParseException {
+            return ParseException(
+                MatchExpressionError(
+                    type = type,
+                    range = token.range,
+                    text = source.substring(token.range),
+                ),
             )
         }
     }
@@ -114,7 +105,7 @@ object MatchExpressionParser {
     private class ParseException(val error: MatchExpressionError) : Exception()
 }
 
-sealed interface MatchExpressionParseResult {
+internal sealed interface MatchExpressionParseResult {
     data class Success(val expression: MatchExpression) : MatchExpressionParseResult
 
     data class Failure(val error: MatchExpressionError) : MatchExpressionParseResult

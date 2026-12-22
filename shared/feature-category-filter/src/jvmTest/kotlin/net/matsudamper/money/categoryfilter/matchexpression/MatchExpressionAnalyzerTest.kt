@@ -66,7 +66,7 @@ class MatchExpressionAnalyzerTest : DescribeSpec(
             }
 
             it("上限の深さの入れ子を評価できる") {
-                val depth = MatchExpressionParser.MAX_NESTING_DEPTH
+                val depth = MatchExpressionAnalyzer.MAX_NESTING_DEPTH
                 evaluate("(".repeat(depth / 2) + "!".repeat(depth / 2) + "id1" + ")".repeat(depth / 2), setOf("id1"))
                     .shouldBe(true)
             }
@@ -141,7 +141,7 @@ class MatchExpressionAnalyzerTest : DescribeSpec(
             }
 
             it("括弧と!の入れ子が上限を超えた場合はエラー") {
-                val depth = MatchExpressionParser.MAX_NESTING_DEPTH
+                val depth = MatchExpressionAnalyzer.MAX_NESTING_DEPTH
                 errors("(".repeat(depth) + "!id1" + ")".repeat(depth)).shouldBe(
                     listOf(MatchExpressionError(MatchExpressionError.Type.TooDeepNesting, depth..depth, "!")),
                 )

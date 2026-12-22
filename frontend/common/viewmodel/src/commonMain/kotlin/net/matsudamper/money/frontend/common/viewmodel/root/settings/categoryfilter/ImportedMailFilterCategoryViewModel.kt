@@ -11,7 +11,6 @@ import net.matsudamper.money.categoryfilter.CategoryFilterMatcherKeyValidator
 import net.matsudamper.money.categoryfilter.matchexpression.MatchExpressionAnalysis
 import net.matsudamper.money.categoryfilter.matchexpression.MatchExpressionAnalyzer
 import net.matsudamper.money.categoryfilter.matchexpression.MatchExpressionError
-import net.matsudamper.money.categoryfilter.matchexpression.MatchExpressionParser
 import net.matsudamper.money.element.ImportedMailCategoryFilterId
 import net.matsudamper.money.element.ImportedMailCategoryFilterMatcherId
 import net.matsudamper.money.frontend.common.base.ImmutableList.Companion.toImmutableList
@@ -478,7 +477,7 @@ public class ImportedMailFilterCategoryViewModel(
             MatchExpressionError.Type.MissingClosingParenthesis -> "閉じ括弧がありません"
             MatchExpressionError.Type.UnknownMatcherKey -> "存在しないキーです: ${error.text}"
             MatchExpressionError.Type.TooLong -> "式は${MatchExpressionAnalyzer.MAX_LENGTH}文字以内にしてください"
-            MatchExpressionError.Type.TooDeepNesting -> "括弧と!の入れ子は${MatchExpressionParser.MAX_NESTING_DEPTH}段までです"
+            MatchExpressionError.Type.TooDeepNesting -> "括弧と!の入れ子は${MatchExpressionAnalyzer.MAX_NESTING_DEPTH}段までです"
         }
     }
 

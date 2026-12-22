@@ -2,7 +2,7 @@ package net.matsudamper.money.categoryfilter.matchexpression
 
 import net.matsudamper.money.categoryfilter.CategoryFilterMatcherKeyValidator
 
-object MatchExpressionLexer {
+internal object MatchExpressionLexer {
     fun tokenize(source: String): MatchExpressionLexResult {
         val lexemes = buildList {
             var index = 0
@@ -96,7 +96,7 @@ object MatchExpressionLexer {
     }
 }
 
-data class MatchExpressionLexResult(
+internal data class MatchExpressionLexResult(
     val tokens: List<MatchExpressionToken>,
     val errors: List<MatchExpressionError>,
 )

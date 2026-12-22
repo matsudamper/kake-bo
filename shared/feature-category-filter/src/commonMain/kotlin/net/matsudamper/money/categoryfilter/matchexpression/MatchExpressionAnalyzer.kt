@@ -3,6 +3,9 @@ package net.matsudamper.money.categoryfilter.matchexpression
 object MatchExpressionAnalyzer {
     const val MAX_LENGTH: Int = 5000
 
+    /** 解析と評価が再帰するため、括弧と`!`の入れ子でスタックを使い切らないように制限する */
+    const val MAX_NESTING_DEPTH: Int = 100
+
     fun analyze(source: String, matcherKeys: Set<String>): MatchExpressionAnalysis {
         if (source.length > MAX_LENGTH) {
             val overflowRange = MAX_LENGTH until source.length

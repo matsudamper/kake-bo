@@ -1,6 +1,6 @@
 package net.matsudamper.money.categoryfilter.matchexpression
 
-sealed interface MatchExpressionToken {
+internal sealed interface MatchExpressionToken {
     val range: IntRange
 
     data class MatcherKey(val key: String, override val range: IntRange) : MatchExpressionToken
