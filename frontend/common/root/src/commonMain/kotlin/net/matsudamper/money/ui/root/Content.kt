@@ -270,6 +270,13 @@ public fun Content(
                             ImportedMailListDetailSceneStrategy(isLargeScreen = isLargeScreen)
                                 .then(SinglePaneSceneStrategy())
                         }
+                        val frameStrategy = remember(isLargeScreen, navController, rootNavigationBarFrameStrategy) {
+                            ImportedMailListDetailFrameStrategy(
+                                isLargeScreen = isLargeScreen,
+                                navController = navController,
+                                baseFrameStrategy = rootNavigationBarFrameStrategy,
+                            )
+                        }
                         NavHost(
                             navController = navController,
                             onBack = {
@@ -278,7 +285,7 @@ public fun Content(
                                 }
                             },
                             entryDecorators = entryDecorators,
-                            frameStrategy = rootNavigationBarFrameStrategy,
+                            frameStrategy = frameStrategy,
                             sceneStrategy = sceneStrategy,
                             entryProvider = { framePadding ->
                                 val rootScreenPadding = rememberUpdatedState(framePadding)

@@ -15,17 +15,25 @@ import net.matsudamper.money.frontend.common.base.nav.ContentKeyWrapper
 import net.matsudamper.money.frontend.common.base.nav.user.IScreenStructure
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 
+internal fun isImportedMailListDetail(
+    isLargeScreen: Boolean,
+    previousScreen: IScreenStructure?,
+    currentScreen: IScreenStructure?,
+): Boolean {
+    return isLargeScreen &&
+        previousScreen is ScreenStructure.Root.Add.Imported &&
+        currentScreen is ScreenStructure.ImportedMail
+}
+
 internal class ImportedMailListDetailSceneStrategy(
     private val isLargeScreen: Boolean,
 ) : SceneStrategy<IScreenStructure> {
     override fun SceneStrategyScope<IScreenStructure>.calculateScene(
         entries: List<NavEntry<IScreenStructure>>,
     ): Scene<IScreenStructure>? {
-        if (isLargeScreen.not()) return null
         val detailEntry = entries.lastOrNull() ?: return null
         val listEntry = entries.getOrNull(entries.lastIndex - 1) ?: return null
-        if (detailEntry.screenStructure !is ScreenStructure.ImportedMail) return null
-        if (listEntry.screenStructure !is ScreenStructure.Root.Add.Imported) return null
+        if (isImportedMailListDetail(isLargeScreen, listEntry.screenStructure, detailEntry.screenStructure).not()) return null
 
         return ListDetailScene(
             key = ListDetailSceneKey(listContentKey = listEntry.contentKey),
