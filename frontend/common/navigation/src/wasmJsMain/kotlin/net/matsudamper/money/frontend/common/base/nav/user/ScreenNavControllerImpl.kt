@@ -14,13 +14,7 @@ internal class ScreenNavControllerImpl(
 ) : ScreenNavController {
     private val navBackstack = BrowserNavBackstack(initial)
     private var currentHistoryIndex = 0
-
-    /**
-     * replaceEntryBeforeCurrent で history.back() を呼んでから popstate が届くまでの間だけ値を持つ。
-     * 戻った先の履歴の項目に対応する、バックスタック上の位置。
-     * この間に他の操作で履歴を書き換えると、戻った後に書き直す内容と食い違うので、履歴はここからまとめて書き直す。
-     */
-    private var backstackPositionOfHistoryBeingReturnedTo: Int? = null
+    private val deferredHistoryReplacements = DeferredHistoryReplacements()
 
     override val savedScopeKeys: Set<String>
         get() = backstackEntries.map { it.scopeKey }.toSet()
@@ -49,68 +43,48 @@ internal class ScreenNavControllerImpl(
                 val newIndex = readHistoryIndex(popStateEvent.state)
                 val delta = newIndex - currentHistoryIndex
                 currentHistoryIndex = newIndex
-                val returnedBackstackPosition = backstackPositionOfHistoryBeingReturnedTo
-                if (returnedBackstackPosition != null) {
-                    backstackPositionOfHistoryBeingReturnedTo = null
-                    rewriteHistoryFrom(returnedBackstackPosition)
-                } else {
-                    navBackstack.handlePopState(delta, currentScreenStructureProvider())
-                    backstackEntries = navBackstack.entries
-                }
+                deferredHistoryReplacements.take(newIndex)?.let { replaceCurrentHistory(it) }
+                navBackstack.handlePopState(delta, currentScreenStructureProvider())
+                backstackEntries = navBackstack.entries
             },
         )
     }
 
-    override fun navigateReplace(navigation: IScreenStructure) {
-        navBackstack.navigateReplace(navigation)
+    override fun replaceEntryBeforeCurrent(navigation: IScreenStructure) {
+        navBackstack.replaceEntryBeforeCurrent(navigation)
         backstackEntries = navBackstack.entries
-        if (backstackPositionOfHistoryBeingReturnedTo != null) return
+        // ブラウザの履歴は現在の項目しか書き換えられないため、一つ前の項目に戻ってきたときに書き換える
+        if (currentHistoryIndex > 0) {
+            deferredHistoryReplacements.defer(historyIndex = currentHistoryIndex - 1, screen = navigation)
+        }
+    }
+
+    private fun replaceCurrentHistory(screen: IScreenStructure) {
+        window.history.replaceState(
+            data = createHistoryState(currentHistoryIndex),
+            title = screen.direction.title,
+            url = screen.createUrl(),
+        )
+    }
+
+    override fun navigateReplace(navigation: IScreenStructure) {
+        val url = navigation.createUrl()
         window.history.replaceState(
             data = createHistoryState(currentHistoryIndex),
             title = navigation.direction.title,
-            url = navigation.createUrl(),
+            url = url,
         )
-    }
-
-    override fun replaceEntryBeforeCurrent(navigation: IScreenStructure) {
-        if (backstackEntries.size < 2) return
-        navBackstack.replaceEntryBeforeCurrent(navigation)
+        navBackstack.navigateReplace(navigation)
         backstackEntries = navBackstack.entries
-
-        // ブラウザの履歴は一つ前の項目を直接書き換えられないので、一つ戻ってから書き直す。
-        // 一つ前の履歴がこのページのものでないとき（リロード直後など）は、履歴には手を付けない
-        if (backstackPositionOfHistoryBeingReturnedTo != null) return
-        if (currentHistoryIndex <= 0) return
-        backstackPositionOfHistoryBeingReturnedTo = navBackstack.entries.lastIndex - 1
-        window.history.back()
-    }
-
-    private fun rewriteHistoryFrom(backstackPosition: Int) {
-        val entries = navBackstack.entries
-        val startPosition = backstackPosition.coerceIn(0, entries.lastIndex)
-        val startEntry = entries[startPosition]
-        window.history.replaceState(
-            data = createHistoryState(currentHistoryIndex),
-            title = startEntry.direction.title,
-            url = startEntry.createUrl(),
-        )
-        entries.drop(startPosition + 1).forEach { entry ->
-            currentHistoryIndex++
-            window.history.pushState(
-                data = createHistoryState(currentHistoryIndex),
-                title = entry.direction.title,
-                url = entry.createUrl(),
-            )
-        }
     }
 
     override fun navigate(navigation: IScreenStructure, savedState: Boolean) {
         val result = navBackstack.navigate(navigation)
         backstackEntries = navBackstack.entries
-        if (backstackPositionOfHistoryBeingReturnedTo != null) return
         when (result) {
             is BrowserNavBackstack.NavigationResult.Push -> {
                 currentHistoryIndex++
+                deferredHistoryReplacements.discardFrom(currentHistoryIndex)
                 window.history.pushState(
                     data = createHistoryState(currentHistoryIndex),
                     title = result.screen.direction.title,
@@ -138,6 +112,7 @@ internal class ScreenNavControllerImpl(
         navBackstack.navigateToLogin(ScreenStructure.Login)
         backstackEntries = navBackstack.entries
         currentHistoryIndex = 0
+        deferredHistoryReplacements.discardFrom(0)
         window.history.replaceState(
             data = createHistoryState(0),
             title = ScreenStructure.Login.direction.title,
