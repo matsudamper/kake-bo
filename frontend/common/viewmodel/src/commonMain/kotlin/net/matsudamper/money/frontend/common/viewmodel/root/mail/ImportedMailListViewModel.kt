@@ -94,6 +94,7 @@ public class ImportedMailListViewModel(
                     uiState.copy(
                         loadingState = ImportedMailListScreenUiState.LoadingState.Loaded(
                             showLastLoading = viewModelState.mailState.finishLoadingToEnd.not(),
+                            emptyMessage = createEmptyMessage(viewModelState.mailState),
                             listItems = viewModelState.mailState.mails.map { mail ->
                                 ImportedMailListScreenUiState.ListItem(
                                     mail = ImportedMailListScreenUiState.ImportedMail(
@@ -225,6 +226,16 @@ public class ImportedMailListViewModel(
             )
         }
         fetch()
+    }
+
+    private fun createEmptyMessage(mailState: ViewModelState.MailState): String? {
+        if (mailState.finishLoadingToEnd.not() || mailState.mails.isNotEmpty()) return null
+        if (mailState.query.text != null) return "条件に一致するメールはありません"
+        return when (mailState.query.isLinked) {
+            null -> "インポートされたメールはありません"
+            true -> "連携済みのメールはありません"
+            false -> "未連携のメールはありません"
+        }
     }
 
     private fun createMailEvent(mail: ImportedMailListScreenMailPagingQuery.Node): ImportedMailListScreenUiState.ListItemEvent {

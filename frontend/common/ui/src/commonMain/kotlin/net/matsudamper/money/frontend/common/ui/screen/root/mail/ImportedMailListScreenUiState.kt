@@ -44,6 +44,7 @@ public data class ImportedMailListScreenUiState(
         public data class Loaded(
             val listItems: ImmutableList<ListItem>,
             val showLastLoading: Boolean,
+            val emptyMessage: String?,
         ) : LoadingState
 
         public data object Loading : LoadingState

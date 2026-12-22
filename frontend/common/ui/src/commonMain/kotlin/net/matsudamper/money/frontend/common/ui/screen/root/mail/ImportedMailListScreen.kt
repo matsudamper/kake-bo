@@ -214,6 +214,21 @@ private fun MainContent(
                             listItem = mail,
                         )
                     }
+                    val emptyMessage = uiState.emptyMessage
+                    if (emptyMessage != null) {
+                        item {
+                            Box(
+                                modifier = Modifier.fillParentMaxSize()
+                                    .padding(24.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = emptyMessage,
+                                    fontFamily = rememberCustomFontFamily(),
+                                )
+                            }
+                        }
+                    }
                     if (uiState.showLastLoading) {
                         item {
                             LaunchedEffect(Unit) {
@@ -649,13 +664,53 @@ private fun ImportedMailListScreenPreview() {
         override fun onClickMailDetail() {}
         override fun onClick() {}
     }
+    ImportedMailListScreenPreviewContent(
+        linkStatus = ImportedMailListScreenUiState.Filters.LinkStatus.Undefined,
+        searchText = "amazon",
+        loadingState = ImportedMailListScreenUiState.LoadingState.Loaded(
+            listItems = immutableListOf(
+                ImportedMailListScreenUiState.ListItem(
+                    mail = ImportedMailListScreenUiState.ImportedMail(
+                        mailFrom = "noreply@example.com",
+                        mailSubject = "ご注文の確認",
+                    ),
+                    usages = immutableListOf(),
+                    event = listItemEvent,
+                ),
+            ),
+            showLastLoading = false,
+            emptyMessage = null,
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun ImportedMailListScreenEmptyPreview() {
+    ImportedMailListScreenPreviewContent(
+        linkStatus = ImportedMailListScreenUiState.Filters.LinkStatus.NotLinked,
+        searchText = "",
+        loadingState = ImportedMailListScreenUiState.LoadingState.Loaded(
+            listItems = immutableListOf(),
+            showLastLoading = false,
+            emptyMessage = "未連携のメールはありません",
+        ),
+    )
+}
+
+@Composable
+private fun ImportedMailListScreenPreviewContent(
+    linkStatus: ImportedMailListScreenUiState.Filters.LinkStatus,
+    searchText: String,
+    loadingState: ImportedMailListScreenUiState.LoadingState,
+) {
     val filters = ImportedMailListScreenUiState.Filters(
         link = ImportedMailListScreenUiState.Filters.Link(
-            status = ImportedMailListScreenUiState.Filters.LinkStatus.Undefined,
+            status = linkStatus,
             updateState = {},
         ),
         textSearch = ImportedMailListScreenUiState.Filters.TextSearch(
-            text = "amazon",
+            text = searchText,
             onTextChanged = {},
             onSearch = {},
             onClear = {},
@@ -670,19 +725,7 @@ private fun ImportedMailListScreenPreview() {
                     override fun refresh() {}
                 },
                 filters = filters,
-                loadingState = ImportedMailListScreenUiState.LoadingState.Loaded(
-                    listItems = immutableListOf(
-                        ImportedMailListScreenUiState.ListItem(
-                            mail = ImportedMailListScreenUiState.ImportedMail(
-                                mailFrom = "noreply@example.com",
-                                mailSubject = "ご注文の確認",
-                            ),
-                            usages = immutableListOf(),
-                            event = listItemEvent,
-                        ),
-                    ),
-                    showLastLoading = false,
-                ),
+                loadingState = loadingState,
                 kakeboScaffoldListener = object : KakeboScaffoldListener {
                     override fun onClickTitle() {}
                 },
