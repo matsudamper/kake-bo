@@ -28,9 +28,6 @@ public class RootNavigationBarFrameStrategy(
     private val navController: ScreenNavController,
 ) : NavFrameStrategy {
     private val scrollToTopHandlers = mutableMapOf<String, ScrollToTopHandler>()
-    private val rootScaffoldPaddingState = RootScaffoldPaddingState()
-
-    public val rootScreenPadding: PaddingValues = rootScaffoldPaddingState
 
     public val entryDecorator: EntryDecorator = EntryDecorator { structure, content ->
         if (structure is ScreenStructure.Root) {
@@ -53,7 +50,7 @@ public class RootNavigationBarFrameStrategy(
     }
 
     @Composable
-    override fun Frame(state: NavFrameState, content: @Composable () -> Unit) {
+    override fun Frame(state: NavFrameState, content: @Composable (PaddingValues) -> Unit) {
         val currentScreen = state.currentScreen
         val currentTab = (currentScreen as? ScreenStructure.Root)?.toRootScreenTab()
         val backGesture = state.backGesture
@@ -83,13 +80,11 @@ public class RootNavigationBarFrameStrategy(
                     navController.navigate(clickedTab.toHomeScreenStructure())
                 }
             },
-            rootScaffoldPaddingState = rootScaffoldPaddingState,
             navigationBarVisibleFraction = { navigationBarVisibleFraction.value },
             windowInsets = WindowInsets.safeDrawing.asPaddingValues(),
             modifier = Modifier.fillMaxSize(),
-        ) {
-            content()
-        }
+            content = content,
+        )
     }
 }
 

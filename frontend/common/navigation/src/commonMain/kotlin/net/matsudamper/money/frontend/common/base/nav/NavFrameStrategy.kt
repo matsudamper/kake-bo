@@ -1,5 +1,6 @@
 package net.matsudamper.money.frontend.common.base.nav
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import net.matsudamper.money.frontend.common.base.nav.user.IScreenStructure
@@ -10,7 +11,7 @@ import net.matsudamper.money.frontend.common.base.nav.user.IScreenStructure
 @Immutable
 public fun interface NavFrameStrategy {
     @Composable
-    public fun Frame(state: NavFrameState, content: @Composable () -> Unit)
+    public fun Frame(state: NavFrameState, content: @Composable (PaddingValues) -> Unit)
 }
 
 @Immutable

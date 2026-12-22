@@ -4,22 +4,22 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
-import androidx.navigation3.runtime.rememberDecoratedNavEntries
-import androidx.navigation3.scene.NavigationBackHandler
-import androidx.navigation3.scene.SinglePaneSceneStrategy
-import androidx.navigation3.scene.rememberNavigationEventState
-import androidx.navigation3.scene.rememberSceneState
+import androidx.navigation3.scene.SceneInfo
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigationevent.NavigationEventHistory
 import androidx.navigationevent.NavigationEventTransitionState
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import net.matsudamper.money.frontend.common.base.ImmutableList
 import net.matsudamper.money.frontend.common.base.Logger
 import net.matsudamper.money.frontend.common.base.lib.rememberSaveableStateHolder
@@ -36,7 +36,7 @@ public fun interface EntryDecorator {
 @Composable
 public fun NavHost(
     navController: ScreenNavController,
-    entryProvider: (IScreenStructure) -> NavEntry<IScreenStructure>,
+    entryProvider: @Composable (framePadding: PaddingValues) -> (IScreenStructure) -> NavEntry<IScreenStructure>,
     entryDecorators: ImmutableList<EntryDecorator>,
     frameStrategy: NavFrameStrategy,
     onBack: () -> Unit = {
@@ -57,84 +57,59 @@ public fun NavHost(
         savedStateHolder = holder,
         scopedObjectStoreOwner = scopedObjectStoreOwner,
     )
-    val decoratedEntries = rememberDecoratedNavEntries(
-        backStack = backStack,
-        entryProvider = entryProvider,
-        entryDecorators = entryDecorators.map { decorator ->
-            NavEntryDecorator<IScreenStructure>(
-                onPop = { },
-                decorate = { entry ->
-                    val structure = (entry.contentKey as ContentKeyWrapper).key
-                    decorator.Decorate(structure) {
-                        entry.Content()
-                    }
-                },
-            )
-        }.plus(
-            remember {
-                listOf(
-                    NavEntryDecorator(
-                        onPop = {
-                            // NavHostScopeProviderで削除を管理する
-                        },
-                        decorate = { entry ->
-                            val structure = (entry.contentKey as ContentKeyWrapper).key
-
-                            holder.SaveableStateProvider(structure.scopeKey) {
-                                entry.Content()
-                            }
-                        },
-                    ),
-                    NavEntryDecorator(
-                        onPop = {
-                            // NavHostScopeProviderで削除を管理する
-                        },
-                        decorate = { entry ->
-                            val structure = (entry.contentKey as ContentKeyWrapper).key
-
-                            CompositionLocalProvider(
-                                LocalScopedObjectStore provides scopedObjectStoreOwner
-                                    .createOrGetScopedObjectStore(structure.sameScreenId),
-                            ) {
-                                entry.Content()
-                            }
-                        },
-                    ),
-                )
-            },
+    frameStrategy.Frame(
+        NavFrameState(
+            currentScreen = backStack.last(),
+            backGesture = rememberNavDisplayBackGesture(navController),
         ),
-    )
-    val sceneState = rememberSceneState(
-        entries = decoratedEntries,
-        sceneStrategies = listOf(SinglePaneSceneStrategy()),
-        onBack = onBack,
-    )
-    val navigationEventState = rememberNavigationEventState(sceneState)
-    NavigationBackHandler(
-        sceneState = sceneState,
-        state = navigationEventState,
-        onBackCompleted = onBack,
-    )
-    val backGestureTransition = navigationEventState.transitionState
-    val backDestinationScreen = navController.backDestinationEntry
-    val frameState = if (backGestureTransition is NavigationEventTransitionState.InProgress && backDestinationScreen != null) {
-        NavFrameState(
-            currentScreen = backStack.last(),
-            backGesture = NavFrameState.BackGesture(
-                destinationScreen = backDestinationScreen,
-                progress = backGestureTransition.latestEvent.progress,
-            ),
-        )
-    } else {
-        NavFrameState(
-            currentScreen = backStack.last(),
-            backGesture = null,
-        )
-    }
-    frameStrategy.Frame(frameState) {
+    ) { framePadding ->
         NavDisplay(
-            sceneState = sceneState,
-            navigationEventState = navigationEventState,
+            backStack = backStack,
+            entryProvider = entryProvider(framePadding),
+            entryDecorators = entryDecorators.map { decorator ->
+                NavEntryDecorator<IScreenStructure>(
+                    onPop = { },
+                    decorate = { entry ->
+                        val structure = (entry.contentKey as ContentKeyWrapper).key
+                        decorator.Decorate(structure) {
+                            entry.Content()
+                        }
+                    },
+                )
+            }.plus(
+                remember {
+                    listOf(
+                        NavEntryDecorator(
+                            onPop = {
+                                // NavHostScopeProviderで削除を管理する
+                            },
+                            decorate = { entry ->
+                                val structure = (entry.contentKey as ContentKeyWrapper).key
+
+                                holder.SaveableStateProvider(structure.scopeKey) {
+                                    entry.Content()
+                                }
+                            },
+                        ),
+                        NavEntryDecorator(
+                            onPop = {
+                                // NavHostScopeProviderで削除を管理する
+                            },
+                            decorate = { entry ->
+                                val structure = (entry.contentKey as ContentKeyWrapper).key
+
+                                CompositionLocalProvider(
+                                    LocalScopedObjectStore provides scopedObjectStoreOwner
+                                        .createOrGetScopedObjectStore(structure.sameScreenId),
+                                ) {
+                                    entry.Content()
+                                }
+                            },
+                        ),
+                    )
+                },
+            ),
+            onBack = onBack,
             predictivePopTransitionSpec = {
                 ContentTransform(
                     targetContentEnter = fadeIn(
@@ -153,6 +128,38 @@ public fun NavHost(
             },
         )
     }
+}
+
+@Composable
+private fun rememberNavDisplayBackGesture(navController: ScreenNavController): NavFrameState.BackGesture? {
+    val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
+    return if (dispatcher == null) {
+        null
+    } else {
+        val transitionState by dispatcher.transitionState.collectAsState()
+        val history by dispatcher.history.collectAsState()
+        createNavDisplayBackGesture(
+            transitionState = transitionState,
+            history = history,
+            destinationScreen = navController.backDestinationEntry,
+        )
+    }
+}
+
+private fun createNavDisplayBackGesture(
+    transitionState: NavigationEventTransitionState,
+    history: NavigationEventHistory,
+    destinationScreen: IScreenStructure?,
+): NavFrameState.BackGesture? {
+    if (transitionState !is NavigationEventTransitionState.InProgress) return null
+    if (transitionState.direction != NavigationEventTransitionState.TRANSITIONING_BACK) return null
+    val isNavDisplayHandling = history.mergedHistory.getOrNull(history.currentIndex) is SceneInfo<*>
+    if (isNavDisplayHandling.not() || destinationScreen == null) return null
+
+    return NavFrameState.BackGesture(
+        destinationScreen = destinationScreen,
+        progress = transitionState.latestEvent.progress,
+    )
 }
 
 public data class ContentKeyWrapper(
