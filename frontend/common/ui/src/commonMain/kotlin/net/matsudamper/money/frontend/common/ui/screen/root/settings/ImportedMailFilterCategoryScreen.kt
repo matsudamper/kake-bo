@@ -167,7 +167,7 @@ public data class ImportedMailFilterCategoryScreenUiState(
         val errorRanges: ImmutableList<IntRange>,
         val errorMessages: ImmutableList<String>,
         val allowedCharactersDescription: String,
-        val isSaveEnabled: Boolean,
+        val saveButtonEnabled: Boolean,
         val event: MatchExpressionEvent,
     )
 
@@ -705,7 +705,7 @@ private fun MatchExpressionSection(
             Spacer(modifier = Modifier.weight(1f))
             Button(
                 modifier = Modifier.padding(8.dp),
-                enabled = matchExpression.isSaveEnabled,
+                enabled = matchExpression.saveButtonEnabled,
                 onClick = { matchExpression.event.onClickSave() },
             ) {
                 Text("保存")
@@ -845,7 +845,7 @@ private fun MatchExpressionErrorPreview() {
                             "使えない文字があります: &&",
                         ),
                         allowedCharactersDescription = "キー（半角小文字の英字・数字・_・-）、AND、OR、!、(、)、TRUE、FALSE、空白、改行",
-                        isSaveEnabled = true,
+                        saveButtonEnabled = true,
                         event = object : ImportedMailFilterCategoryScreenUiState.MatchExpressionEvent {
                             override fun onInputChange(text: String) {}
                             override fun onClickSave() {}

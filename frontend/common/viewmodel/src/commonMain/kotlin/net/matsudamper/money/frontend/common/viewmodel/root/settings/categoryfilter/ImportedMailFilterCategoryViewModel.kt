@@ -245,15 +245,14 @@ public class ImportedMailFilterCategoryViewModel(
                                             title = "条件のテキストを編集",
                                             onCompleted = { text ->
                                                 viewModelScope.launch {
-                                                    api.updateMatcher(
+                                                    val isSuccess = api.updateMatcher(
                                                         id = matcher.id,
                                                         text = text,
-                                                    ).onFailure {
-                                                        eventSender.send {
-                                                            it.showNativeAlert("更新に失敗しました")
-                                                        }
-                                                    }.onSuccess {
+                                                    )
+                                                    if (isSuccess) {
                                                         dismissTextInput()
+                                                    } else {
+                                                        showNativeAlert("更新に失敗しました")
                                                     }
                                                 }
                                             },
@@ -266,26 +265,24 @@ public class ImportedMailFilterCategoryViewModel(
 
                             override fun selectedSource(source: ImportedMailFilterCategoryScreenUiState.DataSource) {
                                 viewModelScope.launch {
-                                    api.updateMatcher(
+                                    val isSuccess = api.updateMatcher(
                                         id = matcher.id,
                                         dataSource = source,
-                                    ).onFailure {
-                                        eventSender.send {
-                                            it.showNativeAlert("更新に失敗しました")
-                                        }
+                                    )
+                                    if (!isSuccess) {
+                                        showNativeAlert("更新に失敗しました")
                                     }
                                 }
                             }
 
                             override fun selectedMatcherType(type: ImportedMailFilterCategoryScreenUiState.MatcherType) {
                                 viewModelScope.launch {
-                                    api.updateMatcher(
+                                    val isSuccess = api.updateMatcher(
                                         id = matcher.id,
                                         type = type,
-                                    ).onFailure {
-                                        eventSender.send {
-                                            it.showNativeAlert("更新に失敗しました")
-                                        }
+                                    )
+                                    if (!isSuccess) {
+                                        showNativeAlert("更新に失敗しました")
                                     }
                                 }
                             }
@@ -336,12 +333,10 @@ public class ImportedMailFilterCategoryViewModel(
             event = object : ImportedMailFilterCategoryScreenUiState.LoadedEvent {
                 override fun onClickAddMatcher() {
                     viewModelScope.launch {
-                        api.addMatcher(id = id)
-                            .onFailure {
-                                eventSender.send {
-                                    it.showNativeAlert("追加に失敗しました。")
-                                }
-                            }
+                        val isSuccess = api.addMatcher(id = id)
+                        if (!isSuccess) {
+                            showNativeAlert("追加に失敗しました。")
+                        }
                     }
                 }
 
@@ -350,17 +345,14 @@ public class ImportedMailFilterCategoryViewModel(
                         viewModelState.copy(
                             textInput = ImportedMailFilterCategoryScreenUiState.TextInput(
                                 title = "タイトルを変更",
-                                onCompleted = {
+                                onCompleted = { title ->
                                     viewModelScope.launch {
-                                        api.updateFilter(id = id, title = it)
-                                            .onSuccess {
-                                                dismissTextInput()
-                                            }
-                                            .onFailure {
-                                                eventSender.send {
-                                                    it.showNativeAlert("更新に失敗しました。")
-                                                }
-                                            }
+                                        val isSuccess = api.updateFilter(id = id, title = title)
+                                        if (isSuccess) {
+                                            dismissTextInput()
+                                        } else {
+                                            showNativeAlert("更新に失敗しました。")
+                                        }
                                     }
                                 },
                                 default = filter.importedMailCategoryFilterScreenItem.title,
@@ -391,24 +383,17 @@ public class ImportedMailFilterCategoryViewModel(
         matcherKey: String,
     ) {
         if (!CategoryFilterMatcherKeyValidator.isValid(matcherKey)) {
-            eventSender.send {
-                it.showNativeAlert("キーには${CategoryFilterMatcherKeyValidator.ALLOWED_CHARACTERS_DESCRIPTION}を${CategoryFilterMatcherKeyValidator.MAX_LENGTH}文字以内で入力してください")
-            }
+            showNativeAlert("キーには${CategoryFilterMatcherKeyValidator.ALLOWED_CHARACTERS_DESCRIPTION}を${CategoryFilterMatcherKeyValidator.MAX_LENGTH}文字以内で入力してください")
             return
         }
-        val response = api.updateMatcher(
+        val isSuccess = api.updateMatcher(
             id = matcherId,
             matcherKey = matcherKey,
-        ).getOrNull()
-        val isSuccess = response != null &&
-            !response.hasErrors() &&
-            response.data?.userMutation?.updateImportedMailCategoryFilterMatcher != null
+        )
         if (isSuccess) {
             dismissTextInput()
         } else {
-            eventSender.send {
-                it.showNativeAlert("更新に失敗しました。同じキーが既に使われている可能性があります")
-            }
+            showNativeAlert("更新に失敗しました。同じキーが既に使われている可能性があります")
         }
     }
 
@@ -431,7 +416,7 @@ public class ImportedMailFilterCategoryViewModel(
             errorRanges = errors.map { it.range }.toImmutableList(),
             errorMessages = errors.map { createMatchExpressionErrorMessage(it) }.distinct().toImmutableList(),
             allowedCharactersDescription = "キー（${CategoryFilterMatcherKeyValidator.ALLOWED_CHARACTERS_DESCRIPTION}）、AND、OR、!、(、)、TRUE、FALSE、空白、改行",
-            isSaveEnabled = inputText != savedMatchExpression,
+            saveButtonEnabled = inputText != savedMatchExpression,
             event = object : ImportedMailFilterCategoryScreenUiState.MatchExpressionEvent {
                 override fun onInputChange(text: String) {
                     viewModelStateFlow.update { viewModelState ->
@@ -443,23 +428,23 @@ public class ImportedMailFilterCategoryViewModel(
 
                 override fun onClickSave() {
                     viewModelScope.launch {
-                        val response = api.updateFilter(
+                        val isSuccess = api.updateFilter(
                             id = id,
                             matchExpression = inputText,
-                        ).getOrNull()
-                        val isSuccess = response != null &&
-                            !response.hasErrors() &&
-                            response.data?.userMutation?.updateImportedMailCategoryFilter != null
+                        )
                         if (isSuccess) {
                             viewModelStateFlow.update { viewModelState ->
-                                viewModelState.copy(
-                                    matchExpressionInput = null,
-                                )
+                                val isEditedWhileSaving = viewModelState.matchExpressionInput != inputText
+                                if (isEditedWhileSaving) {
+                                    viewModelState
+                                } else {
+                                    viewModelState.copy(
+                                        matchExpressionInput = null,
+                                    )
+                                }
                             }
                         } else {
-                            eventSender.send {
-                                it.showNativeAlert("更新に失敗しました。")
-                            }
+                            showNativeAlert("更新に失敗しました。")
                         }
                     }
                 }
@@ -478,6 +463,12 @@ public class ImportedMailFilterCategoryViewModel(
             MatchExpressionError.Type.UnknownMatcherKey -> "存在しないキーです: ${error.text}"
             MatchExpressionError.Type.TooLong -> "式は${MatchExpressionAnalyzer.MAX_LENGTH}文字以内にしてください"
             MatchExpressionError.Type.TooDeepNesting -> "括弧と!の入れ子は${MatchExpressionAnalyzer.MAX_NESTING_DEPTH}段までです"
+        }
+    }
+
+    private suspend fun showNativeAlert(text: String) {
+        eventSender.send {
+            it.showNativeAlert(text)
         }
     }
 
@@ -510,7 +501,7 @@ public class ImportedMailFilterCategoryViewModel(
         val textInput: ImportedMailFilterCategoryScreenUiState.TextInput? = null,
         val categoryDialogUiState: CategorySelectDialogUiState? = null,
         val confirmDialog: ImportedMailFilterCategoryScreenUiState.ConfirmDialog? = null,
-        /** 未編集の場合はnull */
+        /** nullの間は未編集で、サーバーに保存済みの式を表示する */
         val matchExpressionInput: String? = null,
     )
 }
