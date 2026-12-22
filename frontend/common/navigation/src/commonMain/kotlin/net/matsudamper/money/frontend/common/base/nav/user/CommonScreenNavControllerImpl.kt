@@ -31,6 +31,12 @@ internal class CommonScreenNavControllerImpl(
         navBackstack.add(navigation)
     }
 
+    override fun replaceEntryBeforeCurrent(navigation: IScreenStructure) {
+        val entryBeforeCurrentIndex = navBackstack.lastIndex - 1
+        if (entryBeforeCurrentIndex < 0) return
+        navBackstack[entryBeforeCurrentIndex] = navigation
+    }
+
     override fun navigate(navigation: IScreenStructure, savedState: Boolean) {
         if (navigation.stackGroupId != null && navigation.stackGroupId != currentBackstackEntry?.stackGroupId) {
             val targetGroupTailIndex = navBackstack.indexOfLast { it.stackGroupId == navigation.stackGroupId }

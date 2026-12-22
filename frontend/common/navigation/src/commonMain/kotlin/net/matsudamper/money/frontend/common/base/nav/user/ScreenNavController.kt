@@ -28,6 +28,8 @@ public interface ScreenNavController {
 
     public fun navigateReplace(navigation: IScreenStructure)
 
+    public fun replaceEntryBeforeCurrent(navigation: IScreenStructure)
+
     public fun navigateToHome()
 
     public fun navigateToLogin()

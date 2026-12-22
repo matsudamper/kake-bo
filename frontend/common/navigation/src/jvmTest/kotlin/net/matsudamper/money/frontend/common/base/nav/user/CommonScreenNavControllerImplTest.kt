@@ -131,5 +131,31 @@ public class CommonScreenNavControllerImplTest : DescribeSpec(
                 }
             }
         }
+        describe("replaceEntryBeforeCurrent") {
+            it("末尾は残したまま、その一つ前のエントリが置き換わる") {
+                val controller = CommonScreenNavControllerImpl(NavBackStack()).apply {
+                    navigate(createStructure(text = "A-1", groupId = "A"))
+                    navigate(createStructure(text = "B-1", groupId = "B"))
+                    navigate(createStructure(text = "C-1", groupId = "C"))
+                }
+                controller.replaceEntryBeforeCurrent(createStructure(text = "B-2", groupId = "B"))
+                controller.backstackEntries.map { it.direction.title }
+                    .shouldBeEqual(
+                        listOf(
+                            "A-1",
+                            "B-2",
+                            "C-1",
+                        ),
+                    )
+            }
+            it("エントリが1件の場合は変化しない") {
+                val controller = CommonScreenNavControllerImpl(NavBackStack()).apply {
+                    navigate(createStructure(text = "A-1", groupId = "A"))
+                }
+                controller.replaceEntryBeforeCurrent(createStructure(text = "B-1", groupId = "B"))
+                controller.backstackEntries.map { it.direction.title }
+                    .shouldBeEqual(listOf("A-1"))
+            }
+        }
     },
 )

@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.scene.SinglePaneSceneStrategy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,6 +41,7 @@ import net.matsudamper.money.frontend.common.base.nav.user.RootHomeScreenStructu
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenNavController
 import net.matsudamper.money.frontend.common.base.nav.user.ScreenStructure
 import net.matsudamper.money.frontend.common.di.LocalKoin
+import net.matsudamper.money.frontend.common.ui.LocalIsLargeScreen
 import net.matsudamper.money.frontend.common.ui.base.KakeboScaffoldListener
 import net.matsudamper.money.frontend.common.ui.base.MySnackBarHost
 import net.matsudamper.money.frontend.common.ui.base.RootNavigationBarFrameStrategy
@@ -263,6 +265,18 @@ public fun Content(
                         val entryDecorators = remember(rootNavigationBarFrameStrategy) {
                             immutableListOf(rootNavigationBarFrameStrategy.entryDecorator)
                         }
+                        val isLargeScreen = LocalIsLargeScreen.current
+                        val sceneStrategy = remember(isLargeScreen) {
+                            ImportedMailListDetailSceneStrategy(isLargeScreen = isLargeScreen)
+                                .then(SinglePaneSceneStrategy())
+                        }
+                        val frameStrategy = remember(isLargeScreen, navController, rootNavigationBarFrameStrategy) {
+                            ImportedMailListDetailFrameStrategy(
+                                isLargeScreen = isLargeScreen,
+                                navController = navController,
+                                baseFrameStrategy = rootNavigationBarFrameStrategy,
+                            )
+                        }
                         NavHost(
                             navController = navController,
                             onBack = {
@@ -271,7 +285,8 @@ public fun Content(
                                 }
                             },
                             entryDecorators = entryDecorators,
-                            frameStrategy = rootNavigationBarFrameStrategy,
+                            frameStrategy = frameStrategy,
+                            sceneStrategy = sceneStrategy,
                             entryProvider = { framePadding ->
                                 val rootScreenPadding = rememberUpdatedState(framePadding)
                                 entryProvider(

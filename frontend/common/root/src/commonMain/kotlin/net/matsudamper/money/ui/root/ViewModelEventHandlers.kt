@@ -76,11 +76,23 @@ internal data class ViewModelEventHandlers(
                     }
 
                     override fun changeQuery(isLinked: Boolean?, text: String?) {
-                        navController.navigateReplace(ScreenStructure.Root.Add.Imported(isLinked = isLinked, text = text))
+                        val mailList = ScreenStructure.Root.Add.Imported(isLinked = isLinked, text = text)
+                        // 大画面では一覧の横に詳細が出ていても一覧の条件を変えられる。そのときは詳細を残し、その一つ前にある一覧だけを差し替える
+                        if (navController.currentBackstackEntry is ScreenStructure.ImportedMail) {
+                            navController.replaceEntryBeforeCurrent(mailList)
+                        } else {
+                            navController.navigateReplace(mailList)
+                        }
                     }
 
                     override fun navigateToMailDetail(id: ImportedMailId) {
-                        navController.navigate(ScreenStructure.ImportedMail(id = id))
+                        val mailDetail = ScreenStructure.ImportedMail(id = id)
+                        // 大画面では一覧の横に詳細が出ている間も一覧を押せるので、詳細を積み重ねずに差し替える
+                        if (navController.currentBackstackEntry is ScreenStructure.ImportedMail) {
+                            navController.navigateReplace(mailDetail)
+                        } else {
+                            navController.navigate(mailDetail)
+                        }
                     }
 
                     override fun navigateToMailContent(id: ImportedMailId) {

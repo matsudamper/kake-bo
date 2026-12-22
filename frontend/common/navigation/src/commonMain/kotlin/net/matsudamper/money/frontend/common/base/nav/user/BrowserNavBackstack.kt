@@ -51,6 +51,11 @@ internal class BrowserNavBackstack(initial: IScreenStructure) {
         }
     }
 
+    fun replaceEntryBeforeCurrent(navigation: IScreenStructure) {
+        if (entries.size < 2) return
+        entries = entries.dropLast(2) + navigation + entries.last()
+    }
+
     /**
      * popstateイベント時のバックスタック更新。
      * delta が負 = ブラウザの戻るボタン、正 = ブラウザの進むボタン

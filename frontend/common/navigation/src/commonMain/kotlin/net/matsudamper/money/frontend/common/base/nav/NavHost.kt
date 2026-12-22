@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.scene.SceneInfo
+import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEventHistory
 import androidx.navigationevent.NavigationEventTransitionState
@@ -39,6 +40,7 @@ public fun NavHost(
     entryProvider: @Composable (framePadding: PaddingValues) -> (IScreenStructure) -> NavEntry<IScreenStructure>,
     entryDecorators: ImmutableList<EntryDecorator>,
     frameStrategy: NavFrameStrategy,
+    sceneStrategy: SceneStrategy<IScreenStructure>,
     onBack: () -> Unit = {
         if (navController.canGoBack) {
             navController.back()
@@ -110,6 +112,7 @@ public fun NavHost(
                 },
             ),
             onBack = onBack,
+            sceneStrategies = listOf(sceneStrategy),
             predictivePopTransitionSpec = {
                 ContentTransform(
                     targetContentEnter = fadeIn(
