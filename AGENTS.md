@@ -33,7 +33,7 @@
 
 ## 個別テスト例（テストのロジック変更時のみ）
 ```sh
-./gradlew :shared:jvmTest --tests 'net.matsudamper.money.categoryfilter.CategoryFilterEvaluatorTest'
+./gradlew :shared:feature-category-filter:jvmTest --tests 'net.matsudamper.money.categoryfilter.CategoryFilterEvaluatorTest'
 ```
 
 # 共通ルール

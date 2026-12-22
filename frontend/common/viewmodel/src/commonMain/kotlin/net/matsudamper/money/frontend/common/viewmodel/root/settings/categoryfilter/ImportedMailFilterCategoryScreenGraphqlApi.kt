@@ -1,138 +1,125 @@
 package net.matsudamper.money.frontend.common.viewmodel.root.settings.categoryfilter
 
 import com.apollographql.apollo.ApolloClient
-import com.apollographql.apollo.api.ApolloResponse
+import com.apollographql.apollo.api.Mutation
 import com.apollographql.apollo.api.Optional
-import net.matsudamper.money.element.ImportedMailCategoryFilterConditionId
 import net.matsudamper.money.element.ImportedMailCategoryFilterId
+import net.matsudamper.money.element.ImportedMailCategoryFilterMatcherId
 import net.matsudamper.money.element.MoneyUsageSubCategoryId
+import net.matsudamper.money.frontend.common.base.Logger
+import net.matsudamper.money.frontend.common.base.runCatchingWithoutCancel
 import net.matsudamper.money.frontend.common.ui.screen.root.settings.ImportedMailFilterCategoryScreenUiState
-import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterScreenAddConditionMutation
-import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterScreenDeleteConditionMutation
+import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterScreenAddMatcherMutation
 import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterScreenDeleteFilterMutation
-import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterScreenUpdateConditionMutation
+import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterScreenDeleteMatcherMutation
+import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterScreenUpdateMatcherMutation
 import net.matsudamper.money.frontend.graphql.ImportedMailCategoryFilterUpdateMutation
-import net.matsudamper.money.frontend.graphql.type.AddImportedMailCategoryFilterConditionInput
-import net.matsudamper.money.frontend.graphql.type.ImportedMailCategoryFilterConditionType
+import net.matsudamper.money.frontend.graphql.type.AddImportedMailCategoryFilterMatcherInput
 import net.matsudamper.money.frontend.graphql.type.ImportedMailCategoryFilterDataSourceType
-import net.matsudamper.money.frontend.graphql.type.ImportedMailFilterCategoryConditionOperator
-import net.matsudamper.money.frontend.graphql.type.UpdateImportedMailCategoryFilterConditionInput
+import net.matsudamper.money.frontend.graphql.type.ImportedMailCategoryFilterMatcherType
 import net.matsudamper.money.frontend.graphql.type.UpdateImportedMailCategoryFilterInput
+import net.matsudamper.money.frontend.graphql.type.UpdateImportedMailCategoryFilterMatcherInput
 
 public class ImportedMailFilterCategoryScreenGraphqlApi(
     private val apolloClient: ApolloClient,
 ) {
-    public suspend fun addCondition(id: ImportedMailCategoryFilterId): Result<ApolloResponse<ImportedMailCategoryFilterScreenAddConditionMutation.Data>> {
-        return runCatching {
-            apolloClient
-                .mutation(
-                    ImportedMailCategoryFilterScreenAddConditionMutation(
-                        input = AddImportedMailCategoryFilterConditionInput(
-                            id = id,
-                        ),
-                    ),
-                )
-                .execute()
-        }
+    public suspend fun addMatcher(id: ImportedMailCategoryFilterId): Boolean {
+        return executeMutation(
+            mutation = ImportedMailCategoryFilterScreenAddMatcherMutation(
+                input = AddImportedMailCategoryFilterMatcherInput(
+                    id = id,
+                ),
+            ),
+            isSuccess = { it.userMutation.addImportedMailCategoryFilterMatcher != null },
+        )
     }
 
     public suspend fun updateFilter(
         id: ImportedMailCategoryFilterId,
         title: String? = null,
         subCategoryId: MoneyUsageSubCategoryId? = null,
-        operator: ImportedMailFilterCategoryScreenUiState.Operator? = null,
-    ): Result<ApolloResponse<ImportedMailCategoryFilterUpdateMutation.Data>> {
-        return runCatching {
-            apolloClient
-                .mutation(
-                    ImportedMailCategoryFilterUpdateMutation(
-                        UpdateImportedMailCategoryFilterInput(
-                            id = id,
-                            title = Optional.present(title),
-                            subCategoryId = Optional.present(subCategoryId),
-                            operator = Optional.present(
-                                when (operator) {
-                                    ImportedMailFilterCategoryScreenUiState.Operator.AND -> ImportedMailFilterCategoryConditionOperator.AND
-                                    ImportedMailFilterCategoryScreenUiState.Operator.OR -> ImportedMailFilterCategoryConditionOperator.OR
-                                    ImportedMailFilterCategoryScreenUiState.Operator.UNKNOWN -> null
-                                    null -> null
-                                },
-                            ),
-                        ),
-                    ),
-                ).execute()
-        }
+        matchExpression: String? = null,
+    ): Boolean {
+        return executeMutation(
+            mutation = ImportedMailCategoryFilterUpdateMutation(
+                UpdateImportedMailCategoryFilterInput(
+                    id = id,
+                    title = Optional.present(title),
+                    subCategoryId = Optional.present(subCategoryId),
+                    matchExpression = Optional.presentIfNotNull(matchExpression),
+                ),
+            ),
+            isSuccess = { it.userMutation.updateImportedMailCategoryFilter != null },
+        )
     }
 
-    public suspend fun updateCondition(
-        id: ImportedMailCategoryFilterConditionId,
+    public suspend fun updateMatcher(
+        id: ImportedMailCategoryFilterMatcherId,
+        matcherKey: String? = null,
         text: String? = null,
-        type: ImportedMailFilterCategoryScreenUiState.ConditionType? = null,
+        type: ImportedMailFilterCategoryScreenUiState.MatcherType? = null,
         dataSource: ImportedMailFilterCategoryScreenUiState.DataSource? = null,
-    ): Result<ApolloResponse<ImportedMailCategoryFilterScreenUpdateConditionMutation.Data>> {
-        return runCatching {
-            apolloClient.mutation(
-                ImportedMailCategoryFilterScreenUpdateConditionMutation(
-                    input = UpdateImportedMailCategoryFilterConditionInput(
-                        id = id,
-                        text = Optional.present(text),
-                        conditionType = when (type) {
-                            ImportedMailFilterCategoryScreenUiState.ConditionType.Include -> ImportedMailCategoryFilterConditionType.Include
-                            ImportedMailFilterCategoryScreenUiState.ConditionType.NotInclude -> ImportedMailCategoryFilterConditionType.NotInclude
-                            ImportedMailFilterCategoryScreenUiState.ConditionType.Equal -> ImportedMailCategoryFilterConditionType.Equal
-                            ImportedMailFilterCategoryScreenUiState.ConditionType.NotEqual -> ImportedMailCategoryFilterConditionType.NotEqual
-                            ImportedMailFilterCategoryScreenUiState.ConditionType.Unknown,
-                            null,
-                            -> null
-                        }.let { Optional.present(it) },
-                        dataSourceType = when (dataSource) {
-                            ImportedMailFilterCategoryScreenUiState.DataSource.MailFrom -> ImportedMailCategoryFilterDataSourceType.MailFrom
-                            ImportedMailFilterCategoryScreenUiState.DataSource.MailTitle -> ImportedMailCategoryFilterDataSourceType.MailTitle
-                            ImportedMailFilterCategoryScreenUiState.DataSource.MailHtml -> ImportedMailCategoryFilterDataSourceType.MailHtml
-                            ImportedMailFilterCategoryScreenUiState.DataSource.MailPlain -> ImportedMailCategoryFilterDataSourceType.MailPlain
-                            ImportedMailFilterCategoryScreenUiState.DataSource.Title -> ImportedMailCategoryFilterDataSourceType.Title
-                            ImportedMailFilterCategoryScreenUiState.DataSource.ServiceName -> ImportedMailCategoryFilterDataSourceType.ServiceName
-                            ImportedMailFilterCategoryScreenUiState.DataSource.Unknown,
-                            null,
-                            -> null
-                        }.let { Optional.present(it) },
-                    ),
+    ): Boolean {
+        return executeMutation(
+            mutation = ImportedMailCategoryFilterScreenUpdateMatcherMutation(
+                input = UpdateImportedMailCategoryFilterMatcherInput(
+                    id = id,
+                    matcherKey = Optional.present(matcherKey),
+                    text = Optional.present(text),
+                    matcherType = when (type) {
+                        ImportedMailFilterCategoryScreenUiState.MatcherType.Include -> ImportedMailCategoryFilterMatcherType.Include
+                        ImportedMailFilterCategoryScreenUiState.MatcherType.NotInclude -> ImportedMailCategoryFilterMatcherType.NotInclude
+                        ImportedMailFilterCategoryScreenUiState.MatcherType.Equal -> ImportedMailCategoryFilterMatcherType.Equal
+                        ImportedMailFilterCategoryScreenUiState.MatcherType.NotEqual -> ImportedMailCategoryFilterMatcherType.NotEqual
+                        ImportedMailFilterCategoryScreenUiState.MatcherType.Unknown,
+                        null,
+                        -> null
+                    }.let { Optional.present(it) },
+                    dataSourceType = when (dataSource) {
+                        ImportedMailFilterCategoryScreenUiState.DataSource.MailFrom -> ImportedMailCategoryFilterDataSourceType.MailFrom
+                        ImportedMailFilterCategoryScreenUiState.DataSource.MailTitle -> ImportedMailCategoryFilterDataSourceType.MailTitle
+                        ImportedMailFilterCategoryScreenUiState.DataSource.MailHtml -> ImportedMailCategoryFilterDataSourceType.MailHtml
+                        ImportedMailFilterCategoryScreenUiState.DataSource.MailPlain -> ImportedMailCategoryFilterDataSourceType.MailPlain
+                        ImportedMailFilterCategoryScreenUiState.DataSource.Title -> ImportedMailCategoryFilterDataSourceType.Title
+                        ImportedMailFilterCategoryScreenUiState.DataSource.ServiceName -> ImportedMailCategoryFilterDataSourceType.ServiceName
+                        ImportedMailFilterCategoryScreenUiState.DataSource.Unknown,
+                        null,
+                        -> null
+                    }.let { Optional.present(it) },
                 ),
-            ).execute()
-        }
+            ),
+            isSuccess = { it.userMutation.updateImportedMailCategoryFilterMatcher != null },
+        )
     }
 
     public suspend fun deleteFilter(id: ImportedMailCategoryFilterId): Boolean {
-        return runCatching {
-            apolloClient
-                .mutation(
-                    ImportedMailCategoryFilterScreenDeleteFilterMutation(
-                        id = id,
-                    ),
-                )
-                .execute()
-        }.map {
-            it.data?.userMutation?.deleteImportedMailCategoryFilter == true
-        }.fold(
-            onSuccess = { it },
-            onFailure = { false },
+        return executeMutation(
+            mutation = ImportedMailCategoryFilterScreenDeleteFilterMutation(id = id),
+            isSuccess = { it.userMutation.deleteImportedMailCategoryFilter },
         )
     }
 
-    public suspend fun deleteCondition(id: ImportedMailCategoryFilterConditionId): Boolean {
-        return runCatching {
-            apolloClient
-                .mutation(
-                    ImportedMailCategoryFilterScreenDeleteConditionMutation(
-                        id = id,
-                    ),
-                )
-                .execute()
-        }.map {
-            it.data?.userMutation?.deleteImportedMailCategoryFilterCondition == true
-        }.fold(
-            onSuccess = { it },
-            onFailure = { false },
+    public suspend fun deleteMatcher(id: ImportedMailCategoryFilterMatcherId): Boolean {
+        return executeMutation(
+            mutation = ImportedMailCategoryFilterScreenDeleteMatcherMutation(id = id),
+            isSuccess = { it.userMutation.deleteImportedMailCategoryFilterMatcher },
         )
+    }
+
+    private suspend fun <D : Mutation.Data> executeMutation(
+        mutation: Mutation<D>,
+        isSuccess: (D) -> Boolean,
+    ): Boolean {
+        val response = runCatchingWithoutCancel {
+            apolloClient.mutation(mutation).execute()
+        }.onFailure {
+            Logger.e(TAG, it)
+        }.getOrNull() ?: return false
+        val data = response.data ?: return false
+        return !response.hasErrors() && isSuccess(data)
+    }
+
+    private companion object {
+        private const val TAG = "ImportedMailFilterCategoryScreenGraphqlApi"
     }
 }

@@ -21,6 +21,7 @@ kotlin {
                 implementation(projects.frontend.common.ui)
                 implementation(projects.frontend.common.graphql)
                 implementation(projects.shared)
+                implementation(projects.shared.featureCategoryFilter)
                 implementation(libs.kotlin.datetime)
 
                 implementation(libs.koinCore)

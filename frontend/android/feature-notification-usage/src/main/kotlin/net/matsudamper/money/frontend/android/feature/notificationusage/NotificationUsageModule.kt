@@ -5,6 +5,7 @@ import net.matsudamper.money.frontend.common.base.AppSettingsRepository
 import net.matsudamper.money.frontend.common.base.notification.NotificationUsageAccessGateway
 import net.matsudamper.money.frontend.common.base.notification.NotificationUsageParser
 import net.matsudamper.money.frontend.common.base.notification.NotificationUsageRepository
+import net.matsudamper.money.frontend.common.usecase.FindNotificationUsageSubCategoryUseCase
 import net.matsudamper.money.frontend.common.viewmodel.root.add.HomeAddExtensionEntryProvider
 import net.matsudamper.money.frontend.graphql.GraphqlClient
 import org.koin.core.qualifier.named
@@ -39,8 +40,10 @@ public object NotificationUsageModule {
             )
         }
         single<NotificationUsageCategoryFilterRepository> {
-            NotificationUsageCategoryFilterGraphqlRepository(
-                graphqlClient = get<GraphqlClient>(),
+            NotificationUsageCategoryFilterRepositoryImpl(
+                findSubCategoryUseCase = FindNotificationUsageSubCategoryUseCase(
+                    graphqlClient = get<GraphqlClient>(),
+                ),
             )
         }
         single {
