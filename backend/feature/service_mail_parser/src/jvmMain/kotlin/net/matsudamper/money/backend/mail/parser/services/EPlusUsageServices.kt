@@ -28,7 +28,7 @@ internal object EPlusUsageServices : MoneyUsageServices {
         }
         val lines = ParseUtil.splitByNewLine(plain)
 
-        val price = if (isFirstComeSubject(actualSubject)) {
+        val price = if (isApplicationCompletionAndPaymentSubject(actualSubject)) {
             if (lines.none { it.trim() == "※ご指定のクレジットカードで決済を完了しました。" }) {
                 return listOf()
             }
@@ -62,10 +62,10 @@ internal object EPlusUsageServices : MoneyUsageServices {
         from: String,
         subject: String,
     ): Boolean {
-        return from == "info@eplus.co.jp" && (subject.contains("当選") || isFirstComeSubject(subject))
+        return from == "info@eplus.co.jp" && (subject.contains("当選") || isApplicationCompletionAndPaymentSubject(subject))
     }
 
-    private fun isFirstComeSubject(subject: String): Boolean {
+    private fun isApplicationCompletionAndPaymentSubject(subject: String): Boolean {
         return subject.contains("申込み完了・決済に関するご案内")
     }
 }
