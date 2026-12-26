@@ -20,7 +20,11 @@ val ciDebugKeystoreFile = System.getenv("DEBUG_KEYSTORE_PATH")
     ?.takeIf { it.exists() }
 
 configure<ApplicationExtension> {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
     namespace = "net.matsudamper.money"
 
     buildFeatures {
