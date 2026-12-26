@@ -139,10 +139,7 @@
         "com.android.library:com.android.library.gradle.plugin",
         "com.android.kotlin.multiplatform.library:com.android.kotlin.multiplatform.library.gradle.plugin",
       ],
-      "groupName": "agp",
-      "prBodyNotes": [
-        "> [!NOTE]\n> IntelliJ IDEAの互換性を確認してからマージする",
-      ],
+      "enabled": false,
     },
     {
       "matchPackageNames": ["org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin"],
