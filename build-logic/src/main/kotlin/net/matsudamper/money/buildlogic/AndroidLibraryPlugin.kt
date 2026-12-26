@@ -15,7 +15,11 @@ class AndroidLibraryPlugin : Plugin<Project> {
                 apply("com.android.library")
             }
             androidLibrary {
-                compileSdk = 37
+                compileSdk {
+                    version = release(37) {
+                        minorApiLevel = 1
+                    }
+                }
                 defaultConfig {
                     minSdk = 34
                 }
