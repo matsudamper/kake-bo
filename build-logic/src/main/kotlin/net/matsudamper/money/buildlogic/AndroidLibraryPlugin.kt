@@ -16,8 +16,8 @@ class AndroidLibraryPlugin : Plugin<Project> {
             }
             androidLibrary {
                 compileSdk {
-                    version = release(37) {
-                        minorApiLevel = 1
+                    version = release(libs.version("androidCompileSdk").toInt()) {
+                        minorApiLevel = libs.version("androidCompileSdkMinor").toInt()
                     }
                 }
                 defaultConfig {
