@@ -7,8 +7,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 
 /**
  * 元のrememberSaveableStateHolderは`LocalSaveableStateRegistry.current`を使用している。
- * 同じ場所でrememberSaveableStateHolderを使用すると同じものを使用しているのとおなじになる。
- * 別々になるように、idをkeyのprefixをするようにする。
+ * 同じ場所でrememberSaveableStateHolderを使用すると同じものを使用しているのと同じになる。
+ * 別々になるように、idをkeyのprefixにする。
  */
 @Composable
 public fun rememberSaveableStateHolder(id: Any): SaveableStateHolder {

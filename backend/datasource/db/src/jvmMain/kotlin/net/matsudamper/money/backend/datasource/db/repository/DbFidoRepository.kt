@@ -74,7 +74,7 @@ class DbFidoRepository(
     }
 
     /**
-     * @return isSuccess
+     * @return 削除に成功したか
      */
     override fun deleteFido(
         userId: UserId,

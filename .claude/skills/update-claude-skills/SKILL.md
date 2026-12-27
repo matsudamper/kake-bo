@@ -13,8 +13,8 @@ description: Guide for reviewing and updating CLAUDE.md and SKILL.md files when 
 
 | ファイル | 内容 |
 |---|---|
-| `CLAUDE.md` | プロジェクト概要、Tech Stack、モジュール構成、ビルド・テスト手順 |
-| `docs/*` | CLAUDE.mdから分割された内容 |
+| `AGENTS.md` | プロジェクト概要、Tech Stack、モジュール構成、ビルド・テスト手順（`CLAUDE.md` などは参照ラッパー） |
+| `docs/*` | エージェント向けルール・ガイドライン（`coding_style.md`、`agent-*.md`） |
 | `.claude/skills/*/SKILL.md` | 各スキルの手順書 |
 
 ---

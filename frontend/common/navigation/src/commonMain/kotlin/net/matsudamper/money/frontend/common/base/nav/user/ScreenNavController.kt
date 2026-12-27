@@ -6,7 +6,7 @@ import androidx.compose.runtime.Stable
 @Stable
 public interface ScreenNavController {
     /**
-     * 生きている保存するべきID
+     * 有効な保存対象のキー
      */
     public val savedScopeKeys: Set<String>
     public val backstackEntries: List<IScreenStructure>

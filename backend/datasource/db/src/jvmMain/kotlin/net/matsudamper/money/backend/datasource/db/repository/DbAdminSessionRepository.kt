@@ -12,12 +12,12 @@ import net.matsudamper.money.db.schema.tables.records.JAdminSessionsRecord
 import org.jooq.impl.DSL
 
 /**
- * ＝＝	eq	左項の値が右項の値に等しいとき真になる
- * ＞	gt	左項の値が右項の値より大きいときに真になる
- * ＞＝	ge	左項の値が右項の値以上のときに真になる
- * ＜＝	le	左項の値が右項の値以下のとき真になる
- * ＜	lt	左項の値が右項の値より小さいときに真になる
- * ！＝	ne  左項の値が右項の値に等しくないときに真になる
+ * ==  eq  左項の値が右項の値に等しいときに真になる
+ * >   gt  左項の値が右項の値より大きいときに真になる
+ * >=  ge  左項の値が右項の値以上のときに真になる
+ * <=  le  左項の値が右項の値以下のときに真になる
+ * <   lt  左項の値が右項の値より小さいときに真になる
+ * !=  ne  左項の値が右項の値に等しくないときに真になる
  */
 class DbAdminSessionRepository(
     private val dbConnection: DbConnection,
@@ -27,10 +27,10 @@ class DbAdminSessionRepository(
 
     /**
      * 期限は最終使用から10分
-     * @return true: 有効なSessionID
+     * @return 有効なセッション。無効または期限切れの場合はnull
      */
     override fun verifySession(adminSessionId: String): AdminSession? {
-        // 期限切れのSessionを削除する
+        // 期限切れのセッションを削除する
         dbConnection.use {
             DSL.using(it)
                 .deleteFrom(adminSession)
@@ -42,7 +42,7 @@ class DbAdminSessionRepository(
         }
 
         dbConnection.use {
-            // verify
+            // セッションを検証する
             DSL.using(it)
                 .select()
                 .from(adminSession)
@@ -57,7 +57,7 @@ class DbAdminSessionRepository(
         } ?: return null
 
         val sessionId = dbConnection.use {
-            // update Expire
+            // 有効期限を更新する
             DSL.using(it)
                 .update(adminSession)
                 .set(

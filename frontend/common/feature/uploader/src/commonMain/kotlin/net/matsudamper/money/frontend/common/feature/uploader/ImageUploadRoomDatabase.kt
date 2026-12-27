@@ -36,7 +36,7 @@ internal abstract class ImageUploadRoomDatabase : RoomDatabase() {
                 try {
                     connection.execSQL("ALTER TABLE image_upload_queue ADD COLUMN stackTrace TEXT")
                 } catch (_: Exception) {
-                    // stackTraceカラムが既に存在する場合は無視
+                    // 既に存在する場合は無視する
                 }
 
                 connection.execSQL(

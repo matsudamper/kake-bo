@@ -8,7 +8,7 @@ public object OpenTelemetryInitializer {
     private var sdk: OpenTelemetry? = null
 
     public fun initialize(): OpenTelemetry {
-        // 新仕様で出力する
+        // database の意味規約は新仕様（stable）で出力する
         System.setProperty("otel.semconv-stability.opt-in", "database")
 
         val openTelemetry = AutoConfiguredOpenTelemetrySdk.builder()

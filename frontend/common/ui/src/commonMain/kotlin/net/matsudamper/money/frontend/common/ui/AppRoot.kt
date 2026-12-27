@@ -154,10 +154,10 @@ private fun TextStyle.applyJapaneseFont(): TextStyle {
 }
 
 /**
- * HSVモデルの明度 (Value) を指定した量だけ増やし、新しい [Color] を返します。
+ * HSVモデルの明度 (Value) を指定した量だけ増やし、新しい [Color] を返す。
  *
- * @param amount 明度に加算する割合。0.0（変化なし）から1.0（最大）の範囲で指定します。
- * @return 明度が調整された新しい [Color] オブジェクト。
+ * @param amount 明度に加算する割合。0.0（変化なし）から1.0（最大）の範囲で指定する。
+ * @return 明度を調整した新しい [Color]。
  */
 private fun Color.brighten(
     @FloatRange(from = 0.0, to = 1.0) amount: Float,
@@ -167,7 +167,7 @@ private fun Color.brighten(
 }
 
 /**
- * ColorからHSV形式の値を取得する内部関数
+ * [Color] を HSV 値（色相・彩度・明度）に変換する。
  */
 private fun Color.toHsv(): Triple<Float, Float, Float> {
     val r = this.red
@@ -192,7 +192,7 @@ private fun Color.toHsv(): Triple<Float, Float, Float> {
 }
 
 /**
- * HSV値から新しい Color を作成する内部関数
+ * HSV 値（色相・彩度・明度）から [Color] を作成する。
  */
 private fun fromHsv(h: Float, s: Float, v: Float, a: Float): Color {
     val c = v * s

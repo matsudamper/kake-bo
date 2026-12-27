@@ -15,7 +15,7 @@ class DbUserConfigRepository(
     private val dbSecretCipher: DbSecretCipher?,
 ) : UserConfigRepository {
     /**
-     * @return isSuccess
+     * @return 更新に成功したか
      */
     override fun updateImapConfig(
         userId: UserId,

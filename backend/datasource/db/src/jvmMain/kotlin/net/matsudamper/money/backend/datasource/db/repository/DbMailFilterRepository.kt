@@ -264,7 +264,7 @@ class DbMailFilterRepository(
     }
 
     /**
-     * @return update success or not
+     * @return 更新に成功したか
      */
     override fun updateFilter(
         filterId: ImportedMailCategoryFilterId,
@@ -361,7 +361,7 @@ class DbMailFilterRepository(
     }
 
     /**
-     * @return insert success or not
+     * @return 追加に成功したか
      */
     override fun addCondition(
         userId: UserId,

@@ -39,7 +39,7 @@ internal fun PolygonalLineGraph(
 
     Canvas(
         modifier
-            // 点がはみ出さないように。計算入れるのが面倒なので全体に追加する
+            // 点がはみ出さないよう全体に追加する（個別の計算を省くための暫定対応）
             .padding(4.dp),
     ) {
         if (graphItems.isEmpty()) return@Canvas

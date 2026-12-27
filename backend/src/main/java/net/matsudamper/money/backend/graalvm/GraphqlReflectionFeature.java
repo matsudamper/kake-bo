@@ -3,8 +3,8 @@ package net.matsudamper.money.backend.graalvm;
 import org.graalvm.nativeimage.hosted.RuntimeReflection;
 
 /**
- * GraalVM Feature that registers all GraphQL codegen-generated classes for reflection,
- * so that graphql-kickstart-tools can resolve fields and methods at runtime.
+ * GraphQL codegen で生成された全クラスをリフレクション登録する GraalVM Feature。
+ * graphql-kickstart-tools が実行時にフィールドやメソッドを解決できるようにする。
  */
 public class GraphqlReflectionFeature extends PackageReflectionFeature {
 

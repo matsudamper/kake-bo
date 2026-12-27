@@ -96,10 +96,10 @@ internal object YodobashiUsageService : MoneyUsageServices {
                         .plus(
                             orderItemsLines.drop(index + 1)
                                 .takeWhile { it.isNotBlank() }
-                                // remove "　　"
+                                // 先頭の全角スペース2文字を除去
                                 .joinToString("") { it.drop(2) },
                         )
-                        .dropLast(1) // remove "」"
+                        .dropLast(1) // 末尾の `」` を除去
                 } else if (priceResult != null) {
                     add(
                         MoneyUsage(

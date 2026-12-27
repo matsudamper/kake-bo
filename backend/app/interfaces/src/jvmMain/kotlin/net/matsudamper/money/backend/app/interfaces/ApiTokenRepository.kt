@@ -15,7 +15,7 @@ interface ApiTokenRepository {
     fun getApiTokens(id: UserId): List<ApiToken>
 
     /**
-     * @return 削除が成功したか
+     * @return 削除に成功したか
      */
     fun deleteToken(userId: UserId, apiTokenId: ApiTokenId): Boolean
 

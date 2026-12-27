@@ -214,7 +214,7 @@ private sealed interface SessionKeys {
     }
 
     /**
-     * セッション管理のメイン
+     * ユーザーセッション本体を保持する
      */
     class Session(sessionId: UserSessionId) : SessionKeys {
         override val key: String = "user_session:${sessionId.id}"
@@ -275,7 +275,7 @@ private sealed interface SessionKeys {
     }
 
     /**
-     * [UserId]ごとの[SessionRecordId]のセット
+     * [UserId] ごとの [SessionRecordId] のセット
      */
     class UserSessionByUser(userId: UserId) : SessionKeys {
         override val key: String = "user_session_by_user:${userId.value}"
@@ -319,7 +319,7 @@ private sealed interface SessionKeys {
     }
 
     /**
-     * [SessionRecordId]を[UserSessionId]に紐づける。
+     * [SessionRecordId] と [UserSessionId] の対応を保持する
      */
     class UserSessionRecord(recordId: SessionRecordId) : SessionKeys {
         override val key: String = "user_session_record:${recordId.value}"
