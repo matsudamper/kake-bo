@@ -17,8 +17,8 @@ class MultiplatformLibraryPlugin : Plugin<Project> {
             extensions.configure<KotlinMultiplatformExtension> {
                 targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
                     compileSdk {
-                        version = release(37) {
-                            minorApiLevel = 1
+                        version = release(libs.version("androidCompileSdk").toInt()) {
+                            minorApiLevel = libs.version("androidCompileSdkMinor").toInt()
                         }
                     }
                     minSdk = 34

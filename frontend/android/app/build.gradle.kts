@@ -21,8 +21,8 @@ val ciDebugKeystoreFile = System.getenv("DEBUG_KEYSTORE_PATH")
 
 configure<ApplicationExtension> {
     compileSdk {
-        version = release(37) {
-            minorApiLevel = 1
+        version = release(libs.versions.androidCompileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.androidCompileSdkMinor.get().toInt()
         }
     }
     namespace = "net.matsudamper.money"
