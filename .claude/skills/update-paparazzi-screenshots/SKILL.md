@@ -36,4 +36,4 @@ description: Guide for updating existing README screenshot images and keeping th
 
 ### 2. README 画像を同期
 
-- README.mdの先頭のtable名にある画像ファイル名と内容から推測して対応する画像に置き換える
+- README.mdの先頭のtableにある画像ファイル名と内容から推測して対応する画像に置き換える

@@ -69,7 +69,7 @@ hoge?.also { fuga(it) }
 
 ## null合体演算子
 
-StringやListのorEmpty等でnull合体演算子使用しなくて良いものは使用しないでください。
+StringやListのorEmpty等でnull合体演算子を使用しなくて良いものは使用しないでください。
 
 ### emptyList
 Kotlinのemptyは使用しない。listOf()やmapOf()を使用する
@@ -90,7 +90,7 @@ Composeの`mutableStateOf`は例外で、`var`を使用しても構いません�
 MutableListやMutableMapはなるべく使わず、buildList等を使うことも検討してください
 
 ## Suppress
-Suppressの変わりにOptInを使用する
+Suppressの代わりにOptInを使用する
 
 ## Force unwrap
 

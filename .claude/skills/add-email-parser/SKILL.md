@@ -22,7 +22,7 @@ description: Guide for adding a new email parser service to parse payment/purcha
 
 新しいサービスの場合、enumに追加する。
 
-**ファイル**: `backend/base/src/jvmMain/java/net/matsudamper/money/backend/base/element/MoneyUsageServiceType.kt`
+ファイル: `backend/base/src/jvmMain/java/net/matsudamper/money/backend/base/element/MoneyUsageServiceType.kt`
 
 ```kotlin
 NewService(
@@ -36,7 +36,7 @@ NewService(
 
 ### 3. パーサーの実装
 
-**ディレクトリ**: `backend/feature/service_mail_parser/src/jvmMain/kotlin/net/matsudamper/money/backend/mail/parser/services/`
+ディレクトリ: `backend/feature/service_mail_parser/src/jvmMain/kotlin/net/matsudamper/money/backend/mail/parser/services/`
 
 `MoneyUsageServices` interfaceを実装する `internal object` を作成する。
 
@@ -143,19 +143,19 @@ val elements = document.getElementsByTag("td")
 
 ### 5. MailParser への登録
 
-**ファイル**: `backend/feature/service_mail_parser/src/jvmMain/kotlin/net/matsudamper/money/backend/mail/parser/MailParser.kt`
+ファイル: `backend/feature/service_mail_parser/src/jvmMain/kotlin/net/matsudamper/money/backend/mail/parser/MailParser.kt`
 
 `sequenceOf(...)` の中に新しいパーサーを追加する。先にマッチしたパーサーが優先されるため、汎用的なパーサー（VpassUsageServices等）の前に配置する。
 
 ### 6. ビルドとテスト
 
-CLAUDE.md の「ビルドとテスト」セクションに従う。
+AGENTS.md の「ビルド」セクションに従う。
 
 ---
 
 ## ユーティリティ（ParseUtil）
 
-**ファイル**: `backend/feature/service_mail_parser/src/jvmMain/kotlin/net/matsudamper/money/backend/mail/parser/lib/ParseUtil.kt`
+ファイル: `backend/feature/service_mail_parser/src/jvmMain/kotlin/net/matsudamper/money/backend/mail/parser/lib/ParseUtil.kt`
 
 | メソッド | 説明 |
 |---|---|

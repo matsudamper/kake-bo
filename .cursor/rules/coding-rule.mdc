@@ -3,4 +3,4 @@ description:
 globs: 
 alwaysApply: true
 ---
-`./junie/guidelines.md`を参照してください
+`.junie/guidelines.md`を参照してください

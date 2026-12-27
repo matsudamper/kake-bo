@@ -11,7 +11,7 @@
 
 # 機能
 - メールサーバーからメールを取得し、パースして決済情報を登録する
-  - 家計簿サービスは、API連携に対応していないものはパスワードを渡さないと詳細な情報が得られない。パスワードを他人に渡したく無いため、開発された。
+  - 家計簿サービスは、API連携に対応していないものはパスワードを渡さないと詳細な情報が得られない。パスワードを他人に渡したくないため開発した。
 - 資産管理機能は無い
   - 使用用途の管理だけを行い、財産の管理は行わない
 
@@ -22,7 +22,7 @@
   - [Apollo](https://www.apollographql.com/)
 - バックエンド
   - [Ktor](https://ktor.io/)
-  - [GraqhQL Java](https://www.graphql-java.com/)
+  - [GraphQL Java](https://www.graphql-java.com/)
   - [GraphQL Java Kickstart](https://www.graphql-java-kickstart.com/)
   - [graphql-java-codegen](https://github.com/matsudamper/graphql-java-codegen) (Maven Central: net.matsudamper)
 - API
@@ -53,7 +53,7 @@ DB
 ./gradlew generateDbCode
 ```
 
-GraphQl(Front)
+GraphQL(Front)
 ```shell
 ./gradlew generateApolloSources
 ```
