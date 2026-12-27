@@ -26,10 +26,12 @@ ANDROID_CLI="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/android"
 compile_sdk_major="$(sed -n -E \
   -e 's/^[[:space:]]*(androidCompileSdk|compileSdk)[[:space:]]*=[[:space:]]*"?([0-9]+)"?[[:space:]]*$/\2/p' \
   -e 's/.*compileSdkVersion\("android-([0-9]+)\.[0-9]+"\).*/\1/p' \
+  -e 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*release\(([0-9]+)\).*/\1/p' \
   "${COMPILE_SDK_FILE}" | head -n 1)"
 compile_sdk_minor="$(sed -n -E \
   -e 's/^[[:space:]]*(androidCompileSdkMinor|compileSdkMinor)[[:space:]]*=[[:space:]]*"?([0-9]+)"?[[:space:]]*$/\2/p' \
   -e 's/.*compileSdkVersion\("android-[0-9]+\.([0-9]+)"\).*/\1/p' \
+  -e 's/^[[:space:]]*minorApiLevel[[:space:]]*=[[:space:]]*([0-9]+)[[:space:]]*$/\1/p' \
   "${COMPILE_SDK_FILE}" | head -n 1)"
 if [ -z "${compile_sdk_major}" ]; then
   echo "${COMPILE_SDK_FILE} から compileSdk を読めなかった" >&2
