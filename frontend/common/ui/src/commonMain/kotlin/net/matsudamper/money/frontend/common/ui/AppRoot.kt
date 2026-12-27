@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.max
@@ -112,42 +113,43 @@ private fun lightColorScheme(customColors: CustomColors): ColorScheme {
 private fun getTypography(): Typography {
     return Typography(
         displayLarge = MaterialTheme.typography.displayLarge
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         displayMedium = MaterialTheme.typography.displayMedium
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         displaySmall = MaterialTheme.typography.displaySmall
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         headlineLarge = MaterialTheme.typography.headlineLarge
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         headlineMedium = MaterialTheme.typography.headlineMedium
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         headlineSmall = MaterialTheme.typography.headlineSmall
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         titleLarge = MaterialTheme.typography.titleLarge
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         titleMedium = MaterialTheme.typography.titleMedium
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         titleSmall = MaterialTheme.typography.titleSmall
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         bodyLarge = MaterialTheme.typography.bodyLarge
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         bodyMedium = MaterialTheme.typography.bodyMedium
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         bodySmall = MaterialTheme.typography.bodySmall
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         labelLarge = MaterialTheme.typography.labelLarge
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         labelMedium = MaterialTheme.typography.labelMedium
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
         labelSmall = MaterialTheme.typography.labelSmall
-            .applyCustomFontFamily(),
+            .applyJapaneseFont(),
     )
 }
 
 @Composable
-private fun TextStyle.applyCustomFontFamily(): TextStyle {
+private fun TextStyle.applyJapaneseFont(): TextStyle {
     return copy(
         fontFamily = rememberCustomFontFamily(),
+        localeList = LocaleList("ja"),
     )
 }
 
