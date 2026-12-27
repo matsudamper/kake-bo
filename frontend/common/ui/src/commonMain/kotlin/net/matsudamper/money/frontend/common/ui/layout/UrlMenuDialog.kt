@@ -11,14 +11,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import net.matsudamper.money.frontend.common.ui.rememberCustomFontFamily
 
 @Composable
 internal fun UrlMenuDialog(
@@ -41,20 +40,14 @@ internal fun UrlMenuDialog(
                 ) {
                     Text(
                         text = url,
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = rememberCustomFontFamily(),
-                        ),
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     HorizontalDivider(modifier = Modifier.fillMaxWidth())
                     val modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp)
-                    val style = TextStyle(
-                        fontSize = 18.sp,
-                        fontFamily = rememberCustomFontFamily(),
-                    )
+                    val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp)
                     Text(
                         modifier = Modifier
                             .clickable { onClickOpen() }
