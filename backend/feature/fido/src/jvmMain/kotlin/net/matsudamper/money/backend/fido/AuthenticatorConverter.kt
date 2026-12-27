@@ -37,7 +37,7 @@ object AuthenticatorConverter {
         counter: Long,
     ): FidoAuthenticatorWrapper {
         val credentialRecord = CredentialRecordImpl(
-            // 検証しない
+            // attestation の検証は行わない
             // https://www.w3.org/TR/webauthn-1/#sctn-no-attestation-security-attestation
             // https://developers.yubico.com/WebAuthn/WebAuthn_Developer_Guide/Attestation.html
             null,

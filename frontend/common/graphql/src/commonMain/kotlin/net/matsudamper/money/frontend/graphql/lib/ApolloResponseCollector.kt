@@ -46,7 +46,7 @@ public class ApolloResponseCollector<D : Query.Data>(
                     mutableStateFlow.value = ApolloResponseState.failure(it)
                 }
                 .collect {
-                    // 最初のロードでネットワークから情報が来る前にdataにnullが来る事がある
+                    // 最初のロードでネットワークから情報が来る前にdataにnullが来ることがある
                     if (it.isFromCache && it.data == null) return@collect
                     mutableStateFlow.value = ApolloResponseState.success(it)
                 }

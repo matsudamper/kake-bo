@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import net.matsudamper.money.frontend.common.ui.AppRoot
 
 /**
- * Preview-only wrapper to align colors with RootScreenScaffold/KakeboScaffold.
+ * RootScreenScaffold / KakeboScaffold と配色を合わせるためのプレビュー専用ラッパー。
  */
 @Composable
 internal fun HomePreviewSurface(

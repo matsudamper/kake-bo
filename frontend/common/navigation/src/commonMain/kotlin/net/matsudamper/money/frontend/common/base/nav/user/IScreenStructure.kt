@@ -11,8 +11,8 @@ public interface IScreenStructure : NavKey {
      */
     public val stackGroupId: String?
 
-    /***
-     * 同じ画面かを判定する為に使用する。例えば、クエリパラメータが変わるだけでは違う画面と言えない。
+    /**
+     * 同じ画面かを判定するために使用する。例えば、クエリパラメータが変わるだけでは違う画面と言えない。
      */
     public val sameScreenId: String
 

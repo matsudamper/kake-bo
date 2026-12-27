@@ -64,7 +64,7 @@ class Main {
 
             OpenTelemetryInitializer.initialize()
 
-            // Initialize
+            // GraphQL スキーマと DI コンテナを初期化する
             MoneyGraphQlSchema.graphql
             val diContainer = MainDiContainer()
             if (System.getenv("CI")?.toBooleanStrictOrNull() != true) {

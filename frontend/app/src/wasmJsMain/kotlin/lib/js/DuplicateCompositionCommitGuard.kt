@@ -23,7 +23,7 @@ import org.w3c.dom.events.KeyboardEvent
  * 同じ要素に再ディスパッチして、Compose には beforeinput より新しい timeStamp で届ける。
  *
  * あわせて、compositionend の直後に同じ文字列の beforeinput(insertText) が届いた場合も捨てる
- * (pek0hara/ToriNos#4 で Gecko 系ブラウザから報告された列)。
+ * (pek0hara/ToriNos#4 で Gecko 系ブラウザから報告された例)。
  *
  * 対象は Compose が生成する contenteditable だけにし、HTML の input / textarea には触らない。
  * Compose 側で直ったら削除する(#1171)。

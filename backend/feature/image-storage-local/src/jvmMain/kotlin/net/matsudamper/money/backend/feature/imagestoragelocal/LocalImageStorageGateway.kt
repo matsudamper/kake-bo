@@ -85,8 +85,8 @@ class LocalImageStorageGateway(
     }
 
     /**
-     * パストラバーサル検証
-     * @throws SecurityException
+     * ストレージディレクトリ配下に収まるパスかを検証して解決する。
+     * @throws SecurityException パストラバーサルを検出した場合
      */
     private fun resolveSecurePath(relativePath: String): Path {
         val root = storageDirectory.canonicalFile

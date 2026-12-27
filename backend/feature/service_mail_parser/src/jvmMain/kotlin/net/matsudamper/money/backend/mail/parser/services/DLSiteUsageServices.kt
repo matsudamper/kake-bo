@@ -35,14 +35,14 @@ internal object DLSiteUsageServices : MoneyUsageServices {
             result.last().add(text)
             result
         }.map { buyDayItems ->
-            // 後ろを切る
+            // 「小計」以降の行を切り捨てる
             val endIndex = buyDayItems.indexOfFirst { it.startsWith("小計") }
                 .takeIf { it >= 0 }
                 ?: return@map buyDayItems
 
             buyDayItems.subList(0, endIndex)
         }.map { buyDayItems ->
-            // 改行が入っているところを修正する
+            // 連番で始まらない折り返し行を前の行に連結する
             var cnt = 1
 
             buildList {

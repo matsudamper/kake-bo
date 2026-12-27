@@ -34,7 +34,7 @@ class DbMoneyUsageRepository : MoneyUsageRepository {
     ): Boolean {
         return runCatching {
             DbConnectionImpl.use { connection ->
-                // 自分のものか確認する
+                // 対象の支出レコードが指定ユーザーのものか確認する
                 run {
                     val count = DSL.using(connection)
                         .select(DSL.count())

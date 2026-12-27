@@ -26,7 +26,7 @@ internal class AdminRootScreenViewModel(
         viewModelScope.launch {
             when (adminQuery.isLoggedIn()) {
                 GraphqlAdminQuery.IsLoggedInResult.LoggedIn -> {
-                    // Do nothing, already in root
+                    // 既にルート画面にいるため何もしない
                 }
 
                 GraphqlAdminQuery.IsLoggedInResult.NotLoggedIn,

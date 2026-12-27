@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import net.matsudamper.money.frontend.common.base.ImmutableList
 
 /**
- * Data class representing a single item in the pie chart
+ * 円グラフの1項目
  */
 public data class PieChartItem(
     val color: Color,
@@ -37,7 +37,7 @@ public data class PieChartItem(
 )
 
 /**
- * Interface for handling item events
+ * 円グラフの項目に対する操作イベント
  */
 @Immutable
 public interface PieChartItemEvent {
@@ -45,12 +45,12 @@ public interface PieChartItemEvent {
 }
 
 /**
- * A reusable pie chart component that displays data as a pie chart
+ * データを円グラフで表示する
  *
- * @param items The list of items to display in the pie chart
- * @param title The title of the pie chart
- * @param modifier The modifier to be applied to the component
- * @param showLegend Whether to show the legend or not
+ * @param items 表示する項目のリスト
+ * @param title グラフのタイトル
+ * @param modifier レイアウト用の Modifier
+ * @param showLegend 凡例を表示するか
  */
 @Composable
 public fun PieChart(
@@ -84,13 +84,13 @@ public fun PieChart(
 
             var startAngle = 270f
 
-            // Draw pie slices
+            // 12時位置（270度）から時計回りに各スライスを描画
             items.forEach { item ->
                 if (item.value <= 0) return@forEach
 
                 val sweepAngle = (item.value / totalValue) * 360f
 
-                // Draw filled slice
+                // 塗りつぶしを描画
                 drawArc(
                     color = item.color,
                     startAngle = startAngle,
@@ -100,7 +100,7 @@ public fun PieChart(
                     size = Size(radius * 2, radius * 2),
                 )
 
-                // Draw outline
+                // 枠線を描画
                 drawArc(
                     color = outlineColor,
                     startAngle = startAngle,
@@ -118,7 +118,7 @@ public fun PieChart(
         if (showLegend) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Legend
+            // 凡例
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,

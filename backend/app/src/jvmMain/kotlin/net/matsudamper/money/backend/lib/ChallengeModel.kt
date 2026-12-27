@@ -14,7 +14,7 @@ class ChallengeModel(
     }
 
     /**
-     * @return isSuccess
+     * @return 検証に成功したか
      */
     fun validateChallenge(challenge: String): Boolean {
         return challengeRepository.containsWithDelete(challenge)

@@ -20,7 +20,7 @@ internal object NotificationMetadataExtractor {
             // その他 SBN の値
             appendLine("isOngoing=${sbn.isOngoing}")
             appendLine("isClearable=${sbn.isClearable}")
-            // flags
+            // フラグ
             appendLine("flags=$flags")
             appendLine("flags_hex=0x${flags.toString(16)}")
             appendLine("flag_ongoing=${(flags and Notification.FLAG_ONGOING_EVENT) != 0}")

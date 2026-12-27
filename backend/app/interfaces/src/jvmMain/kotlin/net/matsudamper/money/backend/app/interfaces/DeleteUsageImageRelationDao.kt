@@ -6,7 +6,7 @@ import net.matsudamper.money.element.UserId
 
 interface DeleteUsageImageRelationDao {
     /**
-     * @return 削除に成功したかどうか
+     * @return 削除に成功したか
      */
     fun delete(
         userId: UserId,
