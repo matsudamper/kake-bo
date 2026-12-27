@@ -55,7 +55,7 @@ echo "    ライセンスに同意"
 yes | "${SDKMANAGER}" --licenses --sdk_root="${ANDROID_HOME}" >/dev/null 2>&1 || true
 echo "    必要な SDK パッケージをインストール"
 "${SDKMANAGER}" --sdk_root="${ANDROID_HOME}" \
-  "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+  "platform-tools" "platforms;android-37.2" "build-tools;36.0.0"
 
 echo "==> local.properties を書き込み"
 echo "sdk.dir=${ANDROID_HOME}" > "${REPO_ROOT}/local.properties"
