@@ -14,6 +14,15 @@ internal object ImagePreviewDownscaler {
     private const val PREVIEW_JPEG_QUALITY = 80
 
     fun createPreview(imageBytes: ByteArray): ByteArray? {
+        // プレビューは表示の補助なので、作れなくてもキュー登録とアップロードは止めない
+        return try {
+            createPreviewOrThrow(imageBytes)
+        } catch (_: OutOfMemoryError) {
+            null
+        }
+    }
+
+    private fun createPreviewOrThrow(imageBytes: ByteArray): ByteArray? {
         val boundsOptions = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, boundsOptions)
         val longerSide = maxOf(boundsOptions.outWidth, boundsOptions.outHeight)
