@@ -63,22 +63,6 @@
       "automerge": true,
     },
     {
-      "matchPackageNames": [
-        "app.cash.paparazzi",
-        "/^app\\.cash\\.paparazzi:/",
-      ],
-      "groupName": "paparazzi",
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true,
-    },
-    {
-      "matchPackageNames": [
-        "/^io\\.github\\.sergio-sastre\\.ComposablePreviewScanner:/",
-      ],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true,
-    },
-    {
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["/^actions\\//"],
       "groupName": "github official actions",

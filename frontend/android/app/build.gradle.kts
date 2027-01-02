@@ -102,6 +102,7 @@ dependencies {
     implementation(libs.composeFoundation)
     implementation(libs.composeMaterial3)
     implementation(libs.composeRuntime)
+    debugImplementation(libs.composeUiTooling)
     implementation(libs.composeComponentsResources)
 
     implementation(libs.koinCore)

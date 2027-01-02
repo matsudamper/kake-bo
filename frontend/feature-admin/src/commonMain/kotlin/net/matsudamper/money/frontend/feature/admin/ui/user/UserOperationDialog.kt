@@ -1,8 +1,10 @@
 package net.matsudamper.money.frontend.feature.admin.ui.user
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -96,18 +98,20 @@ internal fun UserOperationDialog(
 @Preview
 @Composable
 private fun UserOperationDialogPreview() {
-    AppRoot(isDarkTheme = true) {
-        UserOperationDialog(
-            uiState = UserOperationDialogState(
-                userName = "dummy-user",
-                listener = object : UserOperationDialogState.Listener {
-                    override fun onDismissUserMenu() = Unit
+    Box(modifier = Modifier.fillMaxSize()) {
+        AppRoot(isDarkTheme = true) {
+            UserOperationDialog(
+                uiState = UserOperationDialogState(
+                    userName = "dummy-user",
+                    listener = object : UserOperationDialogState.Listener {
+                        override fun onDismissUserMenu() = Unit
 
-                    override fun onClickReplacePassword() = Unit
+                        override fun onClickReplacePassword() = Unit
 
-                    override fun onClickDeletePassword() = Unit
-                },
-            ),
-        )
+                        override fun onClickDeletePassword() = Unit
+                    },
+                ),
+            )
+        }
     }
 }

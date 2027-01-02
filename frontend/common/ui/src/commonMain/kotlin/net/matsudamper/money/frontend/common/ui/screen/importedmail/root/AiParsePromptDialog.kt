@@ -1,9 +1,11 @@
 package net.matsudamper.money.frontend.common.ui.screen.importedmail.root
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -110,25 +112,27 @@ internal fun AiParsePromptDialog(
 @Composable
 @Preview
 private fun AiParsePromptDialogPreview() {
-    AppRoot {
-        AiParsePromptDialog(
-            uiState = MailScreenUiState.AiParsePromptDialog(
-                additionalRules = "- 商品明細は支出ごとに分けてください。",
-                clearAdditionalRulesButtonEnabled = true,
-                modelOptions = immutableListOf(
-                    createPreviewModelOption(label = "Flash Lite", selected = true),
-                    createPreviewModelOption(label = "Flash", selected = false),
+    Box(modifier = Modifier.fillMaxSize()) {
+        AppRoot {
+            AiParsePromptDialog(
+                uiState = MailScreenUiState.AiParsePromptDialog(
+                    additionalRules = "- 商品明細は支出ごとに分けてください。",
+                    clearAdditionalRulesButtonEnabled = true,
+                    modelOptions = immutableListOf(
+                        createPreviewModelOption(label = "Flash Lite", selected = true),
+                        createPreviewModelOption(label = "Flash", selected = false),
+                    ),
+                    thinkingChecked = true,
+                    event = object : MailScreenUiState.AiParsePromptDialogEvent {
+                        override fun onChangeAdditionalRules(additionalRules: String) {}
+                        override fun onClickClearAdditionalRules() {}
+                        override fun onClickThinking() {}
+                        override fun onClickSend() {}
+                        override fun onDismissRequest() {}
+                    },
                 ),
-                thinkingChecked = true,
-                event = object : MailScreenUiState.AiParsePromptDialogEvent {
-                    override fun onChangeAdditionalRules(additionalRules: String) {}
-                    override fun onClickClearAdditionalRules() {}
-                    override fun onClickThinking() {}
-                    override fun onClickSend() {}
-                    override fun onDismissRequest() {}
-                },
-            ),
-        )
+            )
+        }
     }
 }
 
