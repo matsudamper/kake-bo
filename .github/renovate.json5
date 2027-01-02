@@ -26,7 +26,6 @@
         "kotlin",
         "/^org\\.jetbrains\\.kotlin[:.]/",
         "org.gradle.kotlin:gradle-kotlin-dsl-plugins",
-        "net.bytebuddy:byte-buddy-agent",
         "androidx.core:core-ktx",
       ],
       "matchUpdateTypes": ["minor", "patch"],
