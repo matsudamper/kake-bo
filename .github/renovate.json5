@@ -26,7 +26,6 @@
         "kotlin",
         "/^org\\.jetbrains\\.kotlin[:.]/",
         "org.gradle.kotlin:gradle-kotlin-dsl-plugins",
-        "net.bytebuddy:byte-buddy-agent",
         "androidx.core:core-ktx",
       ],
       "matchUpdateTypes": ["minor", "patch"],
@@ -58,22 +57,6 @@
     {
       "matchPackageNames": [
         "/^io\\.mockk:/",
-      ],
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true,
-    },
-    {
-      "matchPackageNames": [
-        "app.cash.paparazzi",
-        "/^app\\.cash\\.paparazzi:/",
-      ],
-      "groupName": "paparazzi",
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true,
-    },
-    {
-      "matchPackageNames": [
-        "/^io\\.github\\.sergio-sastre\\.ComposablePreviewScanner:/",
       ],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
